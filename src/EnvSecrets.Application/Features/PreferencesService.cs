@@ -66,7 +66,7 @@ public sealed class PreferencesService
             }
 
             preferences.Apply(language, theme, accentColor, fontSize, uiDensity, startMinimized, minimizeToTray, confirmBeforeDelete, autoLockMinutes, clearClipboardAfterCopy, clipboardClearDelaySeconds, hideSecretValues, startupSection, restoreLastProject, dateFormat, timeFormat, animationsEnabled);
-            await work.Audit.AddAsync(_projects.Audit(null, AuditedEntityType.Preferences, preferences.Id, AuditAction.PreferencesUpdated, "Updated preferences"), ct);
+            await work.Audit.AddAsync(_projects.Audit(null, AuditedEntityType.Preferences, preferences.Id, AuditAction.PreferencesUpdated, "preferences.updated"), ct);
         }, cancellationToken);
     }
 
@@ -156,7 +156,7 @@ public sealed class VaultService
     {
         RequirePassword(password);
         var recovery = await _session.CreateAsync(password, cancellationToken);
-        await WriteAsync(AuditAction.VaultUnlocked, "Created and unlocked vault", cancellationToken);
+        await WriteAsync(AuditAction.VaultUnlocked, "vault.created", cancellationToken);
         return recovery;
     }
 
@@ -164,14 +164,14 @@ public sealed class VaultService
     public async Task UnlockAsync(string password, CancellationToken cancellationToken)
     {
         await _session.UnlockAsync(password, cancellationToken);
-        await WriteAsync(AuditAction.VaultUnlocked, "Unlocked vault", cancellationToken);
+        await WriteAsync(AuditAction.VaultUnlocked, "vault.unlocked", cancellationToken);
     }
 
     /// <summary>Unlocks the vault with the recovery key.</summary>
     public async Task UnlockWithRecoveryAsync(string recoveryKey, CancellationToken cancellationToken)
     {
         await _session.UnlockWithRecoveryAsync(recoveryKey, cancellationToken);
-        await WriteAsync(AuditAction.VaultUnlocked, "Unlocked vault with recovery key", cancellationToken);
+        await WriteAsync(AuditAction.VaultUnlocked, "vault.recovery", cancellationToken);
     }
 
     /// <summary>Changes the master password.</summary>
@@ -185,7 +185,7 @@ public sealed class VaultService
     public async Task LockAsync(CancellationToken cancellationToken)
     {
         _session.Lock();
-        await WriteAsync(AuditAction.VaultLocked, "Locked vault", cancellationToken);
+        await WriteAsync(AuditAction.VaultLocked, "vault.locked", cancellationToken);
     }
 
     private async Task WriteAsync(AuditAction action, string description, CancellationToken cancellationToken)

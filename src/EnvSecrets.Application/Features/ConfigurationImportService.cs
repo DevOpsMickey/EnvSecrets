@@ -73,6 +73,17 @@ public sealed class ConfigurationImportService
 
     /// <summary>Applies a confirmed selection in one transaction.</summary>
     public async Task<ImportResult> ApplyAsync(Guid environmentId, string json, ImportApplyRequest request, CancellationToken cancellationToken)
+        => await ApplyCoreAsync(environmentId, json, request, "config.imported", cancellationToken);
+
+    /// <summary>Imports dotenv entries as root-level string values.</summary>
+    public async Task<ImportResult> ApplyDotEnvAsync(Guid environmentId, string content, ImportApplyRequest request, CancellationToken cancellationToken)
+    {
+        var entries = DotEnvCodec.Parse(content);
+        var json = "{" + string.Join(',', entries.Select(entry => Quote(entry.Key) + ":" + Quote(entry.Value ?? string.Empty))) + "}";
+        return await ApplyCoreAsync(environmentId, json, request, "dotenv.imported", cancellationToken);
+    }
+
+    private async Task<ImportResult> ApplyCoreAsync(Guid environmentId, string json, ImportApplyRequest request, string auditCode, CancellationToken cancellationToken)
     {
         if (request.ExactSync && !request.ExactSyncConfirmed)
         {
@@ -166,18 +177,10 @@ public sealed class ConfigurationImportService
                 }
             }
 
-            await work.Audit.AddAsync(_projects.Audit(environment.ProjectId, AuditedEntityType.Configuration, environment.Id, AuditAction.ConfigurationImported, "Imported JSON configuration"), ct);
+            await work.Audit.AddAsync(_projects.Audit(environment.ProjectId, AuditedEntityType.Configuration, environment.Id, AuditAction.ConfigurationImported, auditCode), ct);
         }, cancellationToken);
 
         return new ImportResult(created, updated, deleted);
-    }
-
-    /// <summary>Imports dotenv entries as root-level string values.</summary>
-    public async Task<ImportResult> ApplyDotEnvAsync(Guid environmentId, string content, ImportApplyRequest request, CancellationToken cancellationToken)
-    {
-        var entries = DotEnvCodec.Parse(content);
-        var json = "{" + string.Join(',', entries.Select(entry => Quote(entry.Key) + ":" + Quote(entry.Value ?? string.Empty))) + "}";
-        return await ApplyAsync(environmentId, json, request, cancellationToken);
     }
 
     private async Task<Dictionary<string, StoredNode>> LoadAsync(IUnitOfWork work, Guid environmentId, CancellationToken cancellationToken)

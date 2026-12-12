@@ -28,6 +28,10 @@ Para generar un ejecutable de Windows, sin instalarlo:
 
 El resultado queda en `artifacts/publish/EnvSecrets.Desktop.exe`.
 
+## Descargar
+
+El ejecutable portable para Windows, sin instalación, está en [Releases](https://github.com/DevOpsMickey/EnvSecrets/releases).
+
 ## Qué incluye
 
 - Proyectos, favoritos, recientes y entornos

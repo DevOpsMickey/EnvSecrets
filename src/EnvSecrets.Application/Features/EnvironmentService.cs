@@ -108,7 +108,7 @@ public sealed class EnvironmentService
                 }
 
                 await work.Environments.AddAsync(environment, ct);
-                await work.Audit.AddAsync(_projects.Audit(project.Id, Domain.Enums.AuditedEntityType.Environment, environment.Id, Domain.Enums.AuditAction.EnvironmentCreated, $"Created environment {environment.Name}"), ct);
+                await work.Audit.AddAsync(_projects.Audit(project.Id, Domain.Enums.AuditedEntityType.Environment, environment.Id, Domain.Enums.AuditAction.EnvironmentCreated, "environment.created|" + environment.Name), ct);
                 created.Add(environment.Id);
             }
         }, cancellationToken);
@@ -140,7 +140,7 @@ public sealed class EnvironmentService
                 environment.ClearDefault();
             }
 
-            await work.Audit.AddAsync(_projects.Audit(environment.ProjectId, Domain.Enums.AuditedEntityType.Environment, environment.Id, Domain.Enums.AuditAction.EnvironmentUpdated, $"Updated environment {environment.Name}"), ct);
+            await work.Audit.AddAsync(_projects.Audit(environment.ProjectId, Domain.Enums.AuditedEntityType.Environment, environment.Id, Domain.Enums.AuditAction.EnvironmentUpdated, "environment.updated|" + environment.Name), ct);
         }, cancellationToken);
     }
 
@@ -160,7 +160,7 @@ public sealed class EnvironmentService
             var name = environment.Name;
             var projectId = environment.ProjectId;
             await ProjectService.DeleteEnvironmentGraph(work, environment, ct);
-            await work.Audit.AddAsync(_projects.Audit(projectId, Domain.Enums.AuditedEntityType.Environment, id, Domain.Enums.AuditAction.EnvironmentDeleted, $"Deleted environment {name}"), ct);
+            await work.Audit.AddAsync(_projects.Audit(projectId, Domain.Enums.AuditedEntityType.Environment, id, Domain.Enums.AuditAction.EnvironmentDeleted, "environment.deleted|" + name), ct);
         }, cancellationToken);
     }
 

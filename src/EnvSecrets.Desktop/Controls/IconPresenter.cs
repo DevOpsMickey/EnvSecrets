@@ -28,9 +28,9 @@ public class IconPresenter : ContentControl
             Content = new LucideIcon
             {
                 Kind = IconMap.ToKind(IconKey),
-                Width = 16,
-                Height = 16,
-                Foreground = Foreground
+                Width = 18,
+                Height = 18,
+                Foreground = Foreground ?? new SolidColorBrush(Color.Parse("#1E293B"))
             };
         }
     }
@@ -53,9 +53,9 @@ public class ColorSwatch : Border
     /// <summary>Creates a 12 by 12 swatch.</summary>
     public ColorSwatch()
     {
-        Width = 12;
-        Height = 12;
-        CornerRadius = new CornerRadius(2);
+        Width = 16;
+        Height = 16;
+        CornerRadius = new CornerRadius(8);
         BorderThickness = new Thickness(1);
         BorderBrush = Brushes.Gray;
     }

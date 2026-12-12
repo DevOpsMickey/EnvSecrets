@@ -74,6 +74,7 @@ public partial class App : Avalonia.Application
                 recent,
                 _services.GetRequiredService<EnvironmentListViewModel>(),
                 _services.GetRequiredService<WorkspaceViewModel>(),
+                _services.GetRequiredService<ClipboardGuard>(),
                 interaction);
             all.OpenProject = shell.OpenProjectAsync;
             favorites.OpenProject = shell.OpenProjectAsync;

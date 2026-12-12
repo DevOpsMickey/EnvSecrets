@@ -71,7 +71,7 @@ public sealed class ConfigurationExportService
             }
 
             json = JsonConfigurationCodec.Write(exportNodes);
-            await work.Audit.AddAsync(_projects.Audit(environment.ProjectId, AuditedEntityType.Configuration, environment.Id, AuditAction.ConfigurationExported, includeSecrets ? "Exported JSON with values" : "Exported sanitized JSON"), ct);
+            await work.Audit.AddAsync(_projects.Audit(environment.ProjectId, AuditedEntityType.Configuration, environment.Id, AuditAction.ConfigurationExported, includeSecrets ? "json.exported" : "json.template"), ct);
         }, cancellationToken);
         return json;
     }
@@ -102,7 +102,7 @@ public sealed class ConfigurationExportService
             }
 
             text = DotEnvCodec.Write(pairs);
-            await work.Audit.AddAsync(_projects.Audit(environment.ProjectId, AuditedEntityType.Configuration, environment.Id, AuditAction.ConfigurationExported, includeSecrets ? "Exported dotenv with values" : "Exported sanitized dotenv"), ct);
+            await work.Audit.AddAsync(_projects.Audit(environment.ProjectId, AuditedEntityType.Configuration, environment.Id, AuditAction.ConfigurationExported, includeSecrets ? "dotenv.exported" : "dotenv.template"), ct);
         }, cancellationToken);
         return text;
     }

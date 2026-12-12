@@ -42,7 +42,7 @@ public sealed class ProjectService
         await work.ExecuteAsync(async ct =>
         {
             await work.Projects.AddAsync(project, ct);
-            await work.Audit.AddAsync(Audit(project.Id, AuditedEntityType.Project, project.Id, AuditAction.ProjectCreated, $"Created project {project.Name}"), ct);
+            await work.Audit.AddAsync(Audit(project.Id, AuditedEntityType.Project, project.Id, AuditAction.ProjectCreated, "project.created|" + project.Name), ct);
         }, cancellationToken);
         return project.Id;
     }
@@ -58,7 +58,7 @@ public sealed class ProjectService
             project.ChangeIcon(iconKey);
             project.ChangeColor(colorKey);
             project.SetFavorite(isFavorite);
-            await work.Audit.AddAsync(Audit(project.Id, AuditedEntityType.Project, project.Id, AuditAction.ProjectUpdated, $"Updated project {project.Name}"), ct);
+            await work.Audit.AddAsync(Audit(project.Id, AuditedEntityType.Project, project.Id, AuditAction.ProjectUpdated, "project.updated|" + project.Name), ct);
         }, cancellationToken);
     }
 
@@ -70,7 +70,7 @@ public sealed class ProjectService
         {
             var project = await RequireProject(work, id, ct);
             project.SetFavorite(isFavorite);
-            await work.Audit.AddAsync(Audit(project.Id, AuditedEntityType.Project, project.Id, AuditAction.ProjectUpdated, $"Updated favorite for {project.Name}"), ct);
+            await work.Audit.AddAsync(Audit(project.Id, AuditedEntityType.Project, project.Id, AuditAction.ProjectUpdated, "project.favorite|" + project.Name), ct);
         }, cancellationToken);
     }
 
@@ -91,7 +91,7 @@ public sealed class ProjectService
             }
 
             var action = archived ? AuditAction.ProjectArchived : AuditAction.ProjectRestored;
-            await work.Audit.AddAsync(Audit(project.Id, AuditedEntityType.Project, project.Id, action, $"{(archived ? "Archived" : "Restored")} project {project.Name}"), ct);
+            await work.Audit.AddAsync(Audit(project.Id, AuditedEntityType.Project, project.Id, action, (archived ? "project.archived|" : "project.restored|") + project.Name), ct);
         }, cancellationToken);
     }
 
@@ -108,7 +108,7 @@ public sealed class ProjectService
                 await DeleteEnvironmentGraph(work, environment, ct);
             }
 
-            await work.Audit.AddAsync(Audit(project.Id, AuditedEntityType.Project, project.Id, AuditAction.ProjectDeleted, $"Deleted project {project.Name}"), ct);
+            await work.Audit.AddAsync(Audit(project.Id, AuditedEntityType.Project, project.Id, AuditAction.ProjectDeleted, "project.deleted|" + project.Name), ct);
             work.Projects.Remove(project);
         }, cancellationToken);
     }

@@ -46,6 +46,8 @@ public static class IconMap
         "clock" => LucideIconKind.Clock,
         "settings" => LucideIconKind.Settings,
         "lock" => LucideIconKind.Lock,
+        "copy" => LucideIconKind.Copy,
+        "file" => LucideIconKind.FileText,
         _ => LucideIconKind.Folder
     };
 }

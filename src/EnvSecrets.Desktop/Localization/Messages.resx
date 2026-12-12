@@ -40,6 +40,7 @@
   <data name="Secret.Equal" xml:space="preserve"><value>The versions match.</value></data>
   <data name="Secret.Different" xml:space="preserve"><value>The versions differ.</value></data>
   <data name="Vault.CreateTitle" xml:space="preserve"><value>Create vault</value></data>
+  <data name="Vault.Intro" xml:space="preserve"><value>Your projects and secrets stay on this computer.</value></data>
   <data name="Vault.UnlockTitle" xml:space="preserve"><value>Unlock vault</value></data>
   <data name="Vault.Password" xml:space="preserve"><value>Master password</value></data>
   <data name="Vault.ConfirmPassword" xml:space="preserve"><value>Confirm password</value></data>
@@ -49,6 +50,9 @@
   <data name="Vault.Unlocked" xml:space="preserve"><value>Vault unlocked</value></data>
   <data name="Vault.RecoveryTitle" xml:space="preserve"><value>Recovery key</value></data>
   <data name="Vault.RecoveryHint" xml:space="preserve"><value>Store this key outside the computer. It is shown only once and is not saved by EnvSecrets.</value></data>
+  <data name="Vault.CopyKey" xml:space="preserve"><value>Copy key</value></data>
+  <data name="Vault.SaveFile" xml:space="preserve"><value>Save .txt</value></data>
+  <data name="Vault.SavedFile" xml:space="preserve"><value>Recovery file saved.</value></data>
   <data name="Vault.RecoverySaved" xml:space="preserve"><value>I stored the recovery key</value></data>
   <data name="Vault.ChangePassword" xml:space="preserve"><value>Change password</value></data>
   <data name="Vault.CurrentPassword" xml:space="preserve"><value>Current password</value></data>
@@ -60,6 +64,8 @@
   <data name="Dashboard.Environments" xml:space="preserve"><value>Environments</value></data>
   <data name="Dashboard.Secrets" xml:space="preserve"><value>Secrets</value></data>
   <data name="Dashboard.Activity" xml:space="preserve"><value>Recent activity</value></data>
+  <data name="Dashboard.EmptyActivity" xml:space="preserve"><value>No recent activity.</value></data>
+  <data name="Dashboard.Start" xml:space="preserve"><value>Create a project, add an environment, then load a .env file with its values.</value></data>
   <data name="Dashboard.Favorites" xml:space="preserve"><value>Favorites</value></data>
   <data name="Dashboard.Recent" xml:space="preserve"><value>Recent projects</value></data>
   <data name="Project.Title" xml:space="preserve"><value>Projects</value></data>
@@ -77,6 +83,10 @@
   <data name="Environment.New" xml:space="preserve"><value>New environment</value></data>
   <data name="Environment.Edit" xml:space="preserve"><value>Edit environment</value></data>
   <data name="Environment.Empty" xml:space="preserve"><value>No environments yet.</value></data>
+  <data name="Environment.NeedProject" xml:space="preserve"><value>Create a project first. Environments belong to a project.</value></data>
+  <data name="Environment.Help" xml:space="preserve"><value>Pick a project, type an environment name, and create it. Then load a .env file or export the values.</value></data>
+  <data name="Environment.NameHint" xml:space="preserve"><value>Environment name</value></data>
+  <data name="Environment.SelectFirst" xml:space="preserve"><value>Select an environment first.</value></data>
   <data name="Environment.Default" xml:space="preserve"><value>Default</value></data>
   <data name="Environment.Template" xml:space="preserve"><value>Template</value></data>
   <data name="Environment.DeleteConfirm" xml:space="preserve"><value>Delete this environment?</value></data>
@@ -106,11 +116,32 @@
   <data name="Import.ExactWarning" xml:space="preserve"><value>Exact sync deletes stored entries that are absent from the file. This cannot be undone from the current tree.</value></data>
   <data name="Export.Json" xml:space="preserve"><value>Export JSON</value></data>
   <data name="Export.DotEnv" xml:space="preserve"><value>Export .env</value></data>
+  <data name="Export.DotEnvValues" xml:space="preserve"><value>Export .env with values</value></data>
   <data name="Export.Sanitized" xml:space="preserve"><value>Sanitized template</value></data>
   <data name="Export.WithValues" xml:space="preserve"><value>Include real values</value></data>
   <data name="Export.Warning" xml:space="preserve"><value>The file will contain decrypted secret values. Continue?</value></data>
   <data name="Audit.Title" xml:space="preserve"><value>Audit</value></data>
   <data name="Audit.Empty" xml:space="preserve"><value>No activity yet.</value></data>
+  <data name="Audit.vault.created" xml:space="preserve"><value>The vault was created and unlocked</value></data>
+  <data name="Audit.vault.unlocked" xml:space="preserve"><value>The vault was unlocked</value></data>
+  <data name="Audit.vault.recovery" xml:space="preserve"><value>The vault was unlocked with the recovery key</value></data>
+  <data name="Audit.vault.locked" xml:space="preserve"><value>The vault was locked</value></data>
+  <data name="Audit.project.created" xml:space="preserve"><value>Project created</value></data>
+  <data name="Audit.project.updated" xml:space="preserve"><value>Project updated</value></data>
+  <data name="Audit.project.favorite" xml:space="preserve"><value>Favorite updated</value></data>
+  <data name="Audit.project.archived" xml:space="preserve"><value>Project archived</value></data>
+  <data name="Audit.project.restored" xml:space="preserve"><value>Project restored</value></data>
+  <data name="Audit.project.deleted" xml:space="preserve"><value>Project deleted</value></data>
+  <data name="Audit.environment.created" xml:space="preserve"><value>Environment created</value></data>
+  <data name="Audit.environment.updated" xml:space="preserve"><value>Environment updated</value></data>
+  <data name="Audit.environment.deleted" xml:space="preserve"><value>Environment deleted</value></data>
+  <data name="Audit.config.imported" xml:space="preserve"><value>Configuration imported</value></data>
+  <data name="Audit.dotenv.imported" xml:space="preserve"><value>.env file loaded</value></data>
+  <data name="Audit.json.exported" xml:space="preserve"><value>JSON exported with values</value></data>
+  <data name="Audit.json.template" xml:space="preserve"><value>Sanitized JSON exported</value></data>
+  <data name="Audit.dotenv.exported" xml:space="preserve"><value>.env exported with values</value></data>
+  <data name="Audit.dotenv.template" xml:space="preserve"><value>Sanitized .env exported</value></data>
+  <data name="Audit.preferences.updated" xml:space="preserve"><value>Preferences saved</value></data>
   <data name="Audit.When" xml:space="preserve"><value>When</value></data>
   <data name="Audit.Action" xml:space="preserve"><value>Action</value></data>
   <data name="Settings.Title" xml:space="preserve"><value>Settings</value></data>
@@ -175,4 +206,39 @@
   <data name="Status.Copied" xml:space="preserve"><value>Copied. The clipboard will be cleared.</value></data>
   <data name="Status.Backup" xml:space="preserve"><value>Backup created.</value></data>
   <data name="Status.Saved" xml:space="preserve"><value>Saved.</value></data>
+  <data name="Color.blue" xml:space="preserve"><value>Blue</value></data>
+  <data name="Color.teal" xml:space="preserve"><value>Teal</value></data>
+  <data name="Color.slate" xml:space="preserve"><value>Slate</value></data>
+  <data name="Color.green" xml:space="preserve"><value>Green</value></data>
+  <data name="Color.amber" xml:space="preserve"><value>Amber</value></data>
+  <data name="Color.red" xml:space="preserve"><value>Red</value></data>
+  <data name="Icon.folder" xml:space="preserve"><value>Folder</value></data>
+  <data name="Icon.folder-code" xml:space="preserve"><value>Code folder</value></data>
+  <data name="Icon.code" xml:space="preserve"><value>Code</value></data>
+  <data name="Icon.database" xml:space="preserve"><value>Database</value></data>
+  <data name="Icon.cloud" xml:space="preserve"><value>Cloud</value></data>
+  <data name="Icon.server" xml:space="preserve"><value>Server</value></data>
+  <data name="Icon.shield" xml:space="preserve"><value>Shield</value></data>
+  <data name="Icon.key-round" xml:space="preserve"><value>Key</value></data>
+  <data name="Icon.terminal" xml:space="preserve"><value>Terminal</value></data>
+  <data name="Icon.globe" xml:space="preserve"><value>Globe</value></data>
+  <data name="Icon.smartphone" xml:space="preserve"><value>Phone</value></data>
+  <data name="Icon.layers" xml:space="preserve"><value>Layers</value></data>
+  <data name="Icon.file-json" xml:space="preserve"><value>JSON file</value></data>
+  <data name="Icon.git-branch" xml:space="preserve"><value>Branch</value></data>
+  <data name="Font.Small" xml:space="preserve"><value>Small</value></data>
+  <data name="Font.Medium" xml:space="preserve"><value>Medium</value></data>
+  <data name="Font.Large" xml:space="preserve"><value>Large</value></data>
+  <data name="Density.Compact" xml:space="preserve"><value>Compact</value></data>
+  <data name="Density.Comfortable" xml:space="preserve"><value>Comfortable</value></data>
+  <data name="Language.es-MX" xml:space="preserve"><value>Español</value></data>
+  <data name="Language.en-US" xml:space="preserve"><value>English</value></data>
+  <data name="Section.dashboard" xml:space="preserve"><value>Overview</value></data>
+  <data name="Section.projects" xml:space="preserve"><value>Projects</value></data>
+  <data name="Section.favorites" xml:space="preserve"><value>Favorites</value></data>
+  <data name="Section.recent" xml:space="preserve"><value>Recent</value></data>
+  <data name="Section.environments" xml:space="preserve"><value>Environments</value></data>
+  <data name="Section.audit" xml:space="preserve"><value>Audit</value></data>
+  <data name="Section.settings" xml:space="preserve"><value>Settings</value></data>
+  <data name="Section.about" xml:space="preserve"><value>About</value></data>
 </root>

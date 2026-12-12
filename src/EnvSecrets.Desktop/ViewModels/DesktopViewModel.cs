@@ -97,7 +97,12 @@ public sealed class ClipboardGuard
     }
 
     /// <summary>Copies text and schedules a clear when enabled.</summary>
-    public async Task CopyAsync(string? value, UserPreferences preferences)
+    public Task CopyAsync(string? value, UserPreferences preferences) => WriteAsync(value, preferences.ClearClipboardAfterCopy ? preferences.ClipboardClearDelaySeconds : 0);
+
+    /// <summary>Copies text and leaves it on the clipboard. Used for the one-time recovery key.</summary>
+    public Task KeepAsync(string? value) => WriteAsync(value, 0);
+
+    private async Task WriteAsync(string? value, int clearAfterSeconds)
     {
         if (_interaction.Owner is null || value is null)
         {
@@ -112,18 +117,18 @@ public sealed class ClipboardGuard
 
         await clipboard.SetTextAsync(value);
         _timer?.Stop();
-        if (!preferences.ClearClipboardAfterCopy)
+        _interaction.Notify(Loc.Current.Translate("Status.Copied"));
+        if (clearAfterSeconds <= 0)
         {
             return;
         }
 
-        _timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(preferences.ClipboardClearDelaySeconds) };
+        _timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(clearAfterSeconds) };
         _timer.Tick += async (_, _) =>
         {
             _timer?.Stop();
             await clipboard.SetTextAsync(string.Empty);
         };
         _timer.Start();
-        _interaction.Notify(Loc.Current.Translate("Status.Copied"));
     }
 }

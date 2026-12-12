@@ -61,6 +61,23 @@ public sealed class NotEmptyConverter : IValueConverter
     public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
         => BindingOperations.DoNothing;
 }
+
+/// <summary>Translates a stored key with a fixed prefix, such as Color.blue.</summary>
+public sealed class KeyLabelConverter : IValueConverter
+{
+    /// <summary>Resource prefix, including the trailing dot.</summary>
+    public string Prefix { get; set; } = string.Empty;
+
+    /// <inheritdoc />
+    public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
+        => Loc.Current.Translate(Prefix + value);
+
+    /// <inheritdoc />
+    public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
+        => BindingOperations.DoNothing;
+}
+
+/// <summary>True when the bound value is null or empty.</summary>
 public sealed class EmptyConverter : IValueConverter
 {
     /// <summary>Shared instance.</summary>

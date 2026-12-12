@@ -44,6 +44,7 @@ public partial class MainWindowViewModel : DesktopViewModel
     private readonly VaultService _vault;
     private readonly PreferencesService _preferences;
     private readonly IVaultMaintenance _maintenance;
+    private readonly ClipboardGuard _clipboard;
     private readonly InsightService _insights;
     private UserPreferences _settings = UserPreferences.CreateDefault();
     private DateTime _lastActivity = DateTime.UtcNow;
@@ -60,6 +61,7 @@ public partial class MainWindowViewModel : DesktopViewModel
         ProjectListViewModel recent,
         EnvironmentListViewModel environments,
         WorkspaceViewModel workspace,
+        ClipboardGuard clipboard,
         IUserInteraction interaction)
         : base(interaction)
     {
@@ -68,6 +70,7 @@ public partial class MainWindowViewModel : DesktopViewModel
         _preferences = preferences;
         _insights = insights;
         _maintenance = maintenance;
+        _clipboard = clipboard;
         Projects = projects;
         Favorites = favorites;
         Recent = recent;
@@ -117,10 +120,10 @@ public partial class MainWindowViewModel : DesktopViewModel
     public NavigationItem[] Navigation { get; }
 
     /// <summary>Dashboard activity.</summary>
-    public ObservableCollection<AuditEntry> Activity { get; }
+    public ObservableCollection<AuditLine> Activity { get; }
 
     /// <summary>Audit page.</summary>
-    public ObservableCollection<AuditEntry> AuditEntries { get; }
+    public ObservableCollection<AuditLine> AuditEntries { get; }
 
     /// <summary>Favorite projects on the dashboard.</summary>
     public ObservableCollection<ProjectSummary> FavoritesPreview { get; }
@@ -176,6 +179,18 @@ public partial class MainWindowViewModel : DesktopViewModel
     /// <summary>Status line.</summary>
     [ObservableProperty]
     private string? status;
+
+    /// <summary>Whether the overview has projects.</summary>
+    [ObservableProperty]
+    private bool hasProjects;
+
+    /// <summary>Whether the overview has activity.</summary>
+    [ObservableProperty]
+    private bool hasActivity;
+
+    /// <summary>Whether the audit page has rows.</summary>
+    [ObservableProperty]
+    private bool hasAudit;
 
     /// <summary>Dashboard counts.</summary>
     [ObservableProperty]
@@ -248,6 +263,29 @@ public partial class MainWindowViewModel : DesktopViewModel
         {
             RecoveryKey = await _vault.CreateAsync(password, CancellationToken.None);
         });
+    }
+
+    /// <summary>Copies the recovery key without scheduling a clipboard clear.</summary>
+    [RelayCommand]
+    private Task CopyRecoveryAsync() => _clipboard.KeepAsync(RecoveryKey);
+
+    /// <summary>Writes the recovery key to a text file chosen by the user.</summary>
+    [RelayCommand]
+    private async Task SaveRecoveryAsync()
+    {
+        if (string.IsNullOrWhiteSpace(RecoveryKey))
+        {
+            return;
+        }
+
+        var saved = await Interaction.WriteTextFileAsync(
+            "envsecrets-recovery.txt",
+            "*.txt",
+            "EnvSecrets" + Environment.NewLine + Loc.Current.Translate("Vault.RecoveryHint") + Environment.NewLine + Environment.NewLine + RecoveryKey + Environment.NewLine);
+        if (saved)
+        {
+            Status = Loc.Current.Translate("Vault.SavedFile");
+        }
     }
 
     /// <summary>Continues after the recovery key has been stored by the user.</summary>
@@ -341,11 +379,15 @@ public partial class MainWindowViewModel : DesktopViewModel
             ProjectCount = dashboard.ProjectCount;
             EnvironmentCount = dashboard.EnvironmentCount;
             SecretCount = dashboard.SecretCount;
+            HasProjects = dashboard.ProjectCount > 0;
             Activity.Clear();
             foreach (var entry in dashboard.RecentActivity)
             {
-                Activity.Add(entry);
+                var line = AuditText.Format(entry);
+                Activity.Add(new AuditLine { When = line.When, Text = line.Text });
             }
+
+            HasActivity = Activity.Count > 0;
 
             FavoritesPreview.Clear();
             foreach (var project in dashboard.Favorites)
@@ -365,8 +407,11 @@ public partial class MainWindowViewModel : DesktopViewModel
             AuditEntries.Clear();
             foreach (var row in rows)
             {
-                AuditEntries.Add(row);
+                var line = AuditText.Format(row);
+                AuditEntries.Add(new AuditLine { When = line.When, Text = line.Text });
             }
+
+            HasAudit = AuditEntries.Count > 0;
         });
     }
 

@@ -7,6 +7,7 @@ using EnvSecrets.Desktop.Controls;
 using EnvSecrets.Desktop.Localization;
 using EnvSecrets.Desktop.Services;
 using EnvSecrets.Domain.Enums;
+using EnvSecrets.Domain.Rules;
 
 namespace EnvSecrets.Desktop.ViewModels;
 
@@ -248,14 +249,24 @@ public partial class EnvironmentListViewModel : DesktopViewModel
     private readonly EnvironmentService _environments;
     private readonly ProjectService _projects;
     private readonly PreferencesService _preferences;
+    private readonly ConfigurationImportService _import;
+    private readonly ConfigurationExportService _export;
 
     /// <summary>Creates the list.</summary>
-    public EnvironmentListViewModel(EnvironmentService environments, ProjectService projects, PreferencesService preferences, IUserInteraction interaction)
+    public EnvironmentListViewModel(
+        EnvironmentService environments,
+        ProjectService projects,
+        PreferencesService preferences,
+        ConfigurationImportService import,
+        ConfigurationExportService export,
+        IUserInteraction interaction)
         : base(interaction)
     {
         _environments = environments;
         _projects = projects;
         _preferences = preferences;
+        _import = import;
+        _export = export;
         Icons = IconMap.Keys;
         Colors = ColorMap.Keys;
     }
@@ -315,6 +326,14 @@ public partial class EnvironmentListViewModel : DesktopViewModel
     [ObservableProperty]
     private bool editDefault;
 
+    /// <summary>Name for a single new environment.</summary>
+    [ObservableProperty]
+    private string newName = string.Empty;
+
+    /// <summary>Whether at least one project exists.</summary>
+    [ObservableProperty]
+    private bool hasProjects;
+
     /// <summary>Whether the editor is visible.</summary>
     [ObservableProperty]
     private bool isEditing;
@@ -333,6 +352,7 @@ public partial class EnvironmentListViewModel : DesktopViewModel
             }
 
             SelectedProject ??= Projects.FirstOrDefault();
+            HasProjects = Projects.Count > 0;
             var rows = await _environments.ListAsync(null, CancellationToken.None);
             Items.Clear();
             foreach (var row in rows)
@@ -350,14 +370,30 @@ public partial class EnvironmentListViewModel : DesktopViewModel
     {
         if (SelectedProject is null)
         {
+            Error = Loc.Current.Translate("Environment.NeedProject");
             return;
         }
 
         await RunAsync(async () =>
         {
-            var kind = Enum.Parse<EnvironmentTemplate>(Template);
-            var names = CustomNames.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-            await _environments.CreateAsync(SelectedProject.Id, kind, names, CancellationToken.None);
+            if (!string.IsNullOrWhiteSpace(NewName))
+            {
+                await _environments.CreateAsync(SelectedProject.Id, EnvironmentTemplate.Custom, [NewName.Trim()], CancellationToken.None);
+                NewName = string.Empty;
+            }
+            else
+            {
+                var kind = Enum.Parse<EnvironmentTemplate>(Template);
+                var names = CustomNames.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+                if (kind == EnvironmentTemplate.Custom && names.Length == 0)
+                {
+                    Error = Loc.Current.Translate("Environment.Name.Required");
+                    return;
+                }
+
+                await _environments.CreateAsync(SelectedProject.Id, kind, names, CancellationToken.None);
+            }
+
             await LoadAsync();
         });
     }
@@ -428,6 +464,57 @@ public partial class EnvironmentListViewModel : DesktopViewModel
         {
             await _environments.DeleteAsync(id, deleteSecrets, CancellationToken.None);
             await LoadAsync();
+        });
+    }
+
+    /// <summary>Loads a .env file into the selected environment.</summary>
+    [RelayCommand]
+    private async Task ImportDotEnvAsync()
+    {
+        if (Selected is null)
+        {
+            Error = Loc.Current.Translate("Environment.SelectFirst");
+            return;
+        }
+
+        var text = await Interaction.ReadTextFileAsync("*.env");
+        if (text is null)
+        {
+            return;
+        }
+
+        var id = Selected.Id;
+        await RunAsync(async () =>
+        {
+            var paths = Application.ImportExport.DotEnvCodec.Parse(text)
+                .Select(entry => JsonPointer.Combine(null, entry.Key))
+                .ToArray();
+            await _import.ApplyDotEnvAsync(id, text, new ImportApplyRequest(paths, false, false, null), CancellationToken.None);
+            await LoadAsync();
+        });
+    }
+
+    /// <summary>Exports the selected environment as a .env file with real values.</summary>
+    [RelayCommand]
+    private async Task ExportDotEnvAsync()
+    {
+        if (Selected is null)
+        {
+            Error = Loc.Current.Translate("Environment.SelectFirst");
+            return;
+        }
+
+        if (!await Interaction.ConfirmAsync(Loc.Current.Translate("Export.Warning")))
+        {
+            return;
+        }
+
+        var id = Selected.Id;
+        var name = Selected.Name;
+        await RunAsync(async () =>
+        {
+            var content = await _export.ExportDotEnvAsync(id, true, true, CancellationToken.None);
+            await Interaction.WriteTextFileAsync(name + ".env", "*.env", content);
         });
     }
 }

@@ -100,6 +100,7 @@ public class ShellTests
                 recent,
                 provider.GetRequiredService<EnvironmentListViewModel>(),
                 provider.GetRequiredService<WorkspaceViewModel>(),
+                new ClipboardGuard(interaction),
                 interaction);
             all.OpenProject = shell.OpenProjectAsync;
 

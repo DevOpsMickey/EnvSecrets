@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="EnvSecrets.Desktop.App"
              xmlns:local="using:EnvSecrets.Desktop"
+             xmlns:controls="using:EnvSecrets.Desktop.Controls"
              RequestedThemeVariant="Default">
 
     <Application.Resources>
@@ -11,14 +12,20 @@
             <SolidColorBrush x:Key="AccentBrush" Color="#2563EB"/>
             <ResourceDictionary.ThemeDictionaries>
                 <ResourceDictionary x:Key="Light">
-                    <SolidColorBrush x:Key="SidebarBackground" Color="#F3F4F6"/>
+                    <SolidColorBrush x:Key="WindowBackground" Color="#EEF2F6"/>
+                    <SolidColorBrush x:Key="SidebarBackground" Color="#F8FAFC"/>
                     <SolidColorBrush x:Key="SurfaceBackground" Color="#FFFFFF"/>
-                    <SolidColorBrush x:Key="LineBrush" Color="#E5E7EB"/>
+                    <SolidColorBrush x:Key="LineBrush" Color="#E2E8F0"/>
+                    <SolidColorBrush x:Key="MutedBrush" Color="#64748B"/>
+                    <SolidColorBrush x:Key="IconBrush" Color="#1E293B"/>
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="Dark">
-                    <SolidColorBrush x:Key="SidebarBackground" Color="#18181B"/>
-                    <SolidColorBrush x:Key="SurfaceBackground" Color="#111113"/>
-                    <SolidColorBrush x:Key="LineBrush" Color="#27272A"/>
+                    <SolidColorBrush x:Key="WindowBackground" Color="#0B0D10"/>
+                    <SolidColorBrush x:Key="SidebarBackground" Color="#12151A"/>
+                    <SolidColorBrush x:Key="SurfaceBackground" Color="#181B20"/>
+                    <SolidColorBrush x:Key="LineBrush" Color="#2A3038"/>
+                    <SolidColorBrush x:Key="MutedBrush" Color="#94A3B8"/>
+                    <SolidColorBrush x:Key="IconBrush" Color="#E2E8F0"/>
                 </ResourceDictionary>
             </ResourceDictionary.ThemeDictionaries>
         </ResourceDictionary>
@@ -29,12 +36,40 @@
         <Style Selector="TextBlock">
             <Setter Property="FontSize" Value="{DynamicResource AppFontSize}"/>
         </Style>
+        <Style Selector="Window">
+            <Setter Property="Background" Value="{DynamicResource WindowBackground}"/>
+        </Style>
+        <Style Selector="TextBox">
+            <Setter Property="MinHeight" Value="36"/>
+            <Setter Property="Padding" Value="10,8"/>
+            <Setter Property="CornerRadius" Value="8"/>
+        </Style>
         <Style Selector="Button">
-            <Setter Property="Padding" Value="12,6"/>
+            <Setter Property="Padding" Value="14,8"/>
+            <Setter Property="CornerRadius" Value="8"/>
         </Style>
         <Style Selector="Button.primary">
             <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
             <Setter Property="Foreground" Value="White"/>
+        </Style>
+        <Style Selector="Button.nav">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="Padding" Value="10,8"/>
+        </Style>
+        <Style Selector="Button.nav:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource LineBrush}"/>
+        </Style>
+        <Style Selector="controls|IconPresenter">
+            <Setter Property="Foreground" Value="{DynamicResource IconBrush}"/>
+            <Setter Property="Width" Value="18"/>
+            <Setter Property="Height" Value="18"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style Selector="ListBox">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
         </Style>
     </Application.Styles>
 </Application>
