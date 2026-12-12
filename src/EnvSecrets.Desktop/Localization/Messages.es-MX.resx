@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Nav.Dashboard" xml:space="preserve"><value>Resumen</value></data>
+  <data name="Nav.Projects" xml:space="preserve"><value>Proyectos</value></data>
+  <data name="Nav.Favorites" xml:space="preserve"><value>Favoritos</value></data>
+  <data name="Nav.Recent" xml:space="preserve"><value>Recientes</value></data>
+  <data name="Nav.Environments" xml:space="preserve"><value>Entornos</value></data>
+  <data name="Nav.Audit" xml:space="preserve"><value>Auditoría</value></data>
+  <data name="Nav.Settings" xml:space="preserve"><value>Ajustes</value></data>
+  <data name="Nav.About" xml:space="preserve"><value>Acerca de</value></data>
+  <data name="Common.Create" xml:space="preserve"><value>Crear</value></data>
+  <data name="Common.Save" xml:space="preserve"><value>Guardar</value></data>
+  <data name="Common.Cancel" xml:space="preserve"><value>Cancelar</value></data>
+  <data name="Common.Delete" xml:space="preserve"><value>Eliminar</value></data>
+  <data name="Common.Edit" xml:space="preserve"><value>Editar</value></data>
+  <data name="Common.Open" xml:space="preserve"><value>Abrir</value></data>
+  <data name="Common.Search" xml:space="preserve"><value>Buscar</value></data>
+  <data name="Common.Refresh" xml:space="preserve"><value>Actualizar</value></data>
+  <data name="Common.Name" xml:space="preserve"><value>Nombre</value></data>
+  <data name="Common.Description" xml:space="preserve"><value>Descripción</value></data>
+  <data name="Common.Loading" xml:space="preserve"><value>Cargando…</value></data>
+  <data name="Common.Empty" xml:space="preserve"><value>No hay elementos.</value></data>
+  <data name="Common.Copy" xml:space="preserve"><value>Copiar</value></data>
+  <data name="Common.Reveal" xml:space="preserve"><value>Mostrar</value></data>
+  <data name="Common.Hide" xml:space="preserve"><value>Ocultar</value></data>
+  <data name="Common.Archive" xml:space="preserve"><value>Archivar</value></data>
+  <data name="Common.Restore" xml:space="preserve"><value>Restaurar</value></data>
+  <data name="Common.Favorite" xml:space="preserve"><value>Favorito</value></data>
+  <data name="Common.Back" xml:space="preserve"><value>Volver</value></data>
+  <data name="Common.ConfirmTitle" xml:space="preserve"><value>Confirmar</value></data>
+  <data name="Common.Close" xml:space="preserve"><value>Cerrar</value></data>
+  <data name="Common.Exit" xml:space="preserve"><value>Salir</value></data>
+  <data name="Vault.UseRecovery" xml:space="preserve"><value>Desbloquear con clave de recuperación</value></data>
+  <data name="Secret.Compare" xml:space="preserve"><value>Comparar</value></data>
+  <data name="Secret.Equal" xml:space="preserve"><value>Las versiones coinciden.</value></data>
+  <data name="Secret.Different" xml:space="preserve"><value>Las versiones difieren.</value></data>
+  <data name="Vault.CreateTitle" xml:space="preserve"><value>Crear bóveda</value></data>
+  <data name="Vault.UnlockTitle" xml:space="preserve"><value>Desbloquear bóveda</value></data>
+  <data name="Vault.Password" xml:space="preserve"><value>Contraseña maestra</value></data>
+  <data name="Vault.ConfirmPassword" xml:space="preserve"><value>Confirmar contraseña</value></data>
+  <data name="Vault.Create" xml:space="preserve"><value>Crear bóveda</value></data>
+  <data name="Vault.Unlock" xml:space="preserve"><value>Desbloquear</value></data>
+  <data name="Vault.Lock" xml:space="preserve"><value>Bloquear</value></data>
+  <data name="Vault.Unlocked" xml:space="preserve"><value>Bóveda desbloqueada</value></data>
+  <data name="Vault.RecoveryTitle" xml:space="preserve"><value>Clave de recuperación</value></data>
+  <data name="Vault.RecoveryHint" xml:space="preserve"><value>Guarda esta clave fuera de la computadora. Se muestra una sola vez y EnvSecrets no la almacena.</value></data>
+  <data name="Vault.RecoverySaved" xml:space="preserve"><value>Ya guardé la clave de recuperación</value></data>
+  <data name="Vault.ChangePassword" xml:space="preserve"><value>Cambiar contraseña</value></data>
+  <data name="Vault.CurrentPassword" xml:space="preserve"><value>Contraseña actual</value></data>
+  <data name="Vault.NewPassword" xml:space="preserve"><value>Nueva contraseña</value></data>
+  <data name="Vault.Storage" xml:space="preserve"><value>Almacenamiento local</value></data>
+  <data name="Vault.PasswordMismatch" xml:space="preserve"><value>Las contraseñas no coinciden.</value></data>
+  <data name="Dashboard.Title" xml:space="preserve"><value>Resumen</value></data>
+  <data name="Dashboard.Projects" xml:space="preserve"><value>Proyectos</value></data>
+  <data name="Dashboard.Environments" xml:space="preserve"><value>Entornos</value></data>
+  <data name="Dashboard.Secrets" xml:space="preserve"><value>Secretos</value></data>
+  <data name="Dashboard.Activity" xml:space="preserve"><value>Actividad reciente</value></data>
+  <data name="Dashboard.Favorites" xml:space="preserve"><value>Favoritos</value></data>
+  <data name="Dashboard.Recent" xml:space="preserve"><value>Proyectos recientes</value></data>
+  <data name="Project.Title" xml:space="preserve"><value>Proyectos</value></data>
+  <data name="Project.New" xml:space="preserve"><value>Nuevo proyecto</value></data>
+  <data name="Project.Edit" xml:space="preserve"><value>Editar proyecto</value></data>
+  <data name="Project.Empty" xml:space="preserve"><value>Todavía no hay proyectos.</value></data>
+  <data name="Project.Environments" xml:space="preserve"><value>Entornos</value></data>
+  <data name="Project.Secrets" xml:space="preserve"><value>Secretos</value></data>
+  <data name="Project.Updated" xml:space="preserve"><value>Actualizado</value></data>
+  <data name="Project.Icon" xml:space="preserve"><value>Icono</value></data>
+  <data name="Project.Color" xml:space="preserve"><value>Color</value></data>
+  <data name="Project.IncludeArchived" xml:space="preserve"><value>Mostrar archivados</value></data>
+  <data name="Project.DeleteConfirm" xml:space="preserve"><value>¿Eliminar este proyecto con sus entornos y secretos?</value></data>
+  <data name="Environment.Title" xml:space="preserve"><value>Entornos</value></data>
+  <data name="Environment.New" xml:space="preserve"><value>Nuevo entorno</value></data>
+  <data name="Environment.Edit" xml:space="preserve"><value>Editar entorno</value></data>
+  <data name="Environment.Empty" xml:space="preserve"><value>Todavía no hay entornos.</value></data>
+  <data name="Environment.Default" xml:space="preserve"><value>Predeterminado</value></data>
+  <data name="Environment.Template" xml:space="preserve"><value>Plantilla</value></data>
+  <data name="Environment.DeleteConfirm" xml:space="preserve"><value>¿Eliminar este entorno?</value></data>
+  <data name="Environment.DeleteSecrets" xml:space="preserve"><value>Este entorno tiene secretos. ¿Eliminarlos también?</value></data>
+  <data name="Template.Empty" xml:space="preserve"><value>Vacía</value></data>
+  <data name="Template.Basic" xml:space="preserve"><value>Básica</value></data>
+  <data name="Template.Complete" xml:space="preserve"><value>Completa</value></data>
+  <data name="Template.Custom" xml:space="preserve"><value>Personalizada</value></data>
+  <data name="Secret.New" xml:space="preserve"><value>Nuevo secreto</value></data>
+  <data name="Secret.Edit" xml:space="preserve"><value>Editar secreto</value></data>
+  <data name="Secret.Value" xml:space="preserve"><value>Valor</value></data>
+  <data name="Secret.Type" xml:space="preserve"><value>Tipo</value></data>
+  <data name="Secret.Path" xml:space="preserve"><value>Ruta</value></data>
+  <data name="Secret.Sensitive" xml:space="preserve"><value>Sensible</value></data>
+  <data name="Secret.Version" xml:space="preserve"><value>Versión</value></data>
+  <data name="Secret.History" xml:space="preserve"><value>Historial</value></data>
+  <data name="Secret.Duplicate" xml:space="preserve"><value>Duplicar</value></data>
+  <data name="Secret.Hidden" xml:space="preserve"><value>Oculto</value></data>
+  <data name="Secret.DeleteConfirm" xml:space="preserve"><value>¿Eliminar este secreto y su historial?</value></data>
+  <data name="Secret.ValueChanged" xml:space="preserve"><value>Reemplazar el valor almacenado</value></data>
+  <data name="Explorer.Empty" xml:space="preserve"><value>Este entorno todavía no tiene configuración.</value></data>
+  <data name="Explorer.Select" xml:space="preserve"><value>Selecciona un elemento para ver el detalle.</value></data>
+  <data name="Import.Title" xml:space="preserve"><value>Importar JSON</value></data>
+  <data name="Import.DotEnv" xml:space="preserve"><value>Importar .env</value></data>
+  <data name="Import.Apply" xml:space="preserve"><value>Importar selección</value></data>
+  <data name="Import.Exact" xml:space="preserve"><value>Sincronización exacta</value></data>
+  <data name="Import.ExactWarning" xml:space="preserve"><value>La sincronización exacta elimina entradas almacenadas que no están en el archivo. El árbol actual no se puede recuperar después.</value></data>
+  <data name="Export.Json" xml:space="preserve"><value>Exportar JSON</value></data>
+  <data name="Export.DotEnv" xml:space="preserve"><value>Exportar .env</value></data>
+  <data name="Export.Sanitized" xml:space="preserve"><value>Plantilla sanitizada</value></data>
+  <data name="Export.WithValues" xml:space="preserve"><value>Incluir valores reales</value></data>
+  <data name="Export.Warning" xml:space="preserve"><value>El archivo contendrá secretos descifrados. ¿Continuar?</value></data>
+  <data name="Audit.Title" xml:space="preserve"><value>Auditoría</value></data>
+  <data name="Audit.Empty" xml:space="preserve"><value>Todavía no hay actividad.</value></data>
+  <data name="Audit.When" xml:space="preserve"><value>Cuándo</value></data>
+  <data name="Audit.Action" xml:space="preserve"><value>Acción</value></data>
+  <data name="Settings.Title" xml:space="preserve"><value>Ajustes</value></data>
+  <data name="Settings.Language" xml:space="preserve"><value>Idioma</value></data>
+  <data name="Settings.Theme" xml:space="preserve"><value>Tema</value></data>
+  <data name="Settings.Accent" xml:space="preserve"><value>Acento</value></data>
+  <data name="Settings.Font" xml:space="preserve"><value>Tamaño de fuente</value></data>
+  <data name="Settings.Density" xml:space="preserve"><value>Densidad</value></data>
+  <data name="Settings.StartMinimized" xml:space="preserve"><value>Iniciar minimizado</value></data>
+  <data name="Settings.Tray" xml:space="preserve"><value>Minimizar a la bandeja</value></data>
+  <data name="Settings.ConfirmDelete" xml:space="preserve"><value>Confirmar antes de eliminar</value></data>
+  <data name="Settings.AutoLock" xml:space="preserve"><value>Minutos de bloqueo automático</value></data>
+  <data name="Settings.Clipboard" xml:space="preserve"><value>Limpiar el portapapeles después de copiar</value></data>
+  <data name="Settings.ClipboardDelay" xml:space="preserve"><value>Demora del portapapeles (segundos)</value></data>
+  <data name="Settings.HideValues" xml:space="preserve"><value>Ocultar valores hasta mostrarlos</value></data>
+  <data name="Settings.Animations" xml:space="preserve"><value>Animaciones</value></data>
+  <data name="Settings.Startup" xml:space="preserve"><value>Sección inicial</value></data>
+  <data name="Settings.DateFormat" xml:space="preserve"><value>Formato de fecha</value></data>
+  <data name="Settings.TimeFormat" xml:space="preserve"><value>Formato de hora</value></data>
+  <data name="Settings.Backup" xml:space="preserve"><value>Crear respaldo</value></data>
+  <data name="Theme.System" xml:space="preserve"><value>Sistema</value></data>
+  <data name="Theme.Light" xml:space="preserve"><value>Claro</value></data>
+  <data name="Theme.Dark" xml:space="preserve"><value>Oscuro</value></data>
+  <data name="About.Title" xml:space="preserve"><value>Acerca de EnvSecrets</value></data>
+  <data name="About.Body" xml:space="preserve"><value>Bóveda local para la configuración y los secretos de tus proyectos. Los datos permanecen en esta computadora y se cifran con AES-256-GCM.</value></data>
+  <data name="About.Version" xml:space="preserve"><value>Versión</value></data>
+  <data name="About.License" xml:space="preserve"><value>Licencia: MIT</value></data>
+  <data name="Change.Added" xml:space="preserve"><value>Nuevo</value></data>
+  <data name="Change.Modified" xml:space="preserve"><value>Modificado</value></data>
+  <data name="Change.Unchanged" xml:space="preserve"><value>Sin cambios</value></data>
+  <data name="Change.Missing" xml:space="preserve"><value>Ausente</value></data>
+  <data name="Project.Name.Required" xml:space="preserve"><value>El nombre del proyecto es obligatorio.</value></data>
+  <data name="Project.Name.TooLong" xml:space="preserve"><value>El nombre del proyecto es demasiado largo.</value></data>
+  <data name="Project.Icon.Required" xml:space="preserve"><value>El icono es obligatorio.</value></data>
+  <data name="Project.Icon.Invalid" xml:space="preserve"><value>La clave de icono no es válida.</value></data>
+  <data name="Project.Color.Required" xml:space="preserve"><value>El color es obligatorio.</value></data>
+  <data name="Project.Color.Invalid" xml:space="preserve"><value>La clave de color no es válida.</value></data>
+  <data name="Project.NotFound" xml:space="preserve"><value>No se encontró el proyecto.</value></data>
+  <data name="Environment.Name.Required" xml:space="preserve"><value>El nombre del entorno es obligatorio.</value></data>
+  <data name="Environment.Name.TooLong" xml:space="preserve"><value>El nombre del entorno es demasiado largo.</value></data>
+  <data name="Environment.Name.Duplicate" xml:space="preserve"><value>Ese nombre de entorno ya existe en el proyecto.</value></data>
+  <data name="Environment.NotFound" xml:space="preserve"><value>No se encontró el entorno.</value></data>
+  <data name="Environment.HasSecrets" xml:space="preserve"><value>El entorno todavía tiene secretos.</value></data>
+  <data name="Secret.NotFound" xml:space="preserve"><value>No se encontró el secreto.</value></data>
+  <data name="Secret.Name.Required" xml:space="preserve"><value>El nombre es obligatorio.</value></data>
+  <data name="Secret.Path.Duplicate" xml:space="preserve"><value>Esa ruta ya existe en el entorno.</value></data>
+  <data name="Secret.Cipher.AuthenticationFailed" xml:space="preserve"><value>El valor almacenado no superó la autenticación.</value></data>
+  <data name="Secret.Version.NotFound" xml:space="preserve"><value>No se encontró esa versión.</value></data>
+  <data name="Vault.Locked" xml:space="preserve"><value>Desbloquea la bóveda para continuar.</value></data>
+  <data name="Vault.Unlock.Failed" xml:space="preserve"><value>La contraseña o la clave de recuperación no fue aceptada.</value></data>
+  <data name="Vault.Password.TooShort" xml:space="preserve"><value>Usa al menos 12 caracteres.</value></data>
+  <data name="Vault.AlreadyExists" xml:space="preserve"><value>La bóveda ya existe.</value></data>
+  <data name="Vault.NotFound" xml:space="preserve"><value>No se encontró una bóveda.</value></data>
+  <data name="Vault.Kdf.Invalid" xml:space="preserve"><value>Los parámetros de la bóveda no son válidos.</value></data>
+  <data name="Configuration.InvalidJson" xml:space="preserve"><value>El archivo JSON no es válido.</value></data>
+  <data name="Configuration.Root.Unsupported" xml:space="preserve"><value>La raíz del JSON debe ser un objeto.</value></data>
+  <data name="Configuration.InvalidDotEnv" xml:space="preserve"><value>El archivo .env contiene una línea no válida.</value></data>
+  <data name="Configuration.Sync.ConfirmationRequired" xml:space="preserve"><value>La sincronización exacta requiere confirmación.</value></data>
+  <data name="Configuration.Export.ConfirmationRequired" xml:space="preserve"><value>Exportar valores reales requiere confirmación.</value></data>
+  <data name="Configuration.ExportFailed" xml:space="preserve"><value>No se pudo construir la exportación.</value></data>
+  <data name="Error.Unexpected" xml:space="preserve"><value>No se pudo completar la operación.</value></data>
+  <data name="Status.Copied" xml:space="preserve"><value>Copiado. El portapapeles se limpiará.</value></data>
+  <data name="Status.Backup" xml:space="preserve"><value>Respaldo creado.</value></data>
+  <data name="Status.Saved" xml:space="preserve"><value>Guardado.</value></data>
+</root>

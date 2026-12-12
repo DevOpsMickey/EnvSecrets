@@ -1,0 +1,40 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="EnvSecrets.Desktop.App"
+             xmlns:local="using:EnvSecrets.Desktop"
+             RequestedThemeVariant="Default">
+
+    <Application.Resources>
+        <ResourceDictionary>
+            <x:Double x:Key="AppFontSize">13</x:Double>
+            <Thickness x:Key="PagePadding">20</Thickness>
+            <SolidColorBrush x:Key="AccentBrush" Color="#2563EB"/>
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="SidebarBackground" Color="#F3F4F6"/>
+                    <SolidColorBrush x:Key="SurfaceBackground" Color="#FFFFFF"/>
+                    <SolidColorBrush x:Key="LineBrush" Color="#E5E7EB"/>
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="SidebarBackground" Color="#18181B"/>
+                    <SolidColorBrush x:Key="SurfaceBackground" Color="#111113"/>
+                    <SolidColorBrush x:Key="LineBrush" Color="#27272A"/>
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
+
+    <Application.Styles>
+        <FluentTheme />
+        <Style Selector="TextBlock">
+            <Setter Property="FontSize" Value="{DynamicResource AppFontSize}"/>
+        </Style>
+        <Style Selector="Button">
+            <Setter Property="Padding" Value="12,6"/>
+        </Style>
+        <Style Selector="Button.primary">
+            <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
+            <Setter Property="Foreground" Value="White"/>
+        </Style>
+    </Application.Styles>
+</Application>
