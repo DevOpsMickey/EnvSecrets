@@ -1,4 +1,5 @@
 using EnvSecrets.Application.DTOs;
+using EnvSecrets.Domain.Enums;
 
 namespace EnvSecrets.Desktop.Localization;
 
@@ -10,9 +11,28 @@ public sealed class AuditLine
 
     /// <summary>Sentence without secret values.</summary>
     public required string Text { get; init; }
+
+    /// <summary>UTC timestamp used by period filters.</summary>
+    public DateTime OccurredAtUtc { get; init; }
+
+    /// <summary>Filter group: access, create, edit, delete, or security.</summary>
+    public string Kind { get; init; } = "edit";
+
+    /// <summary>Project name when it is known. Never a secret value.</summary>
+    public string Project { get; init; } = "—";
 }
 public static class AuditText
 {
+    /// <summary>Local time and a readable sentence.</summary>
+    public static string KindOf(AuditAction action) => action switch
+    {
+        AuditAction.VaultUnlocked or AuditAction.VaultLocked => "security",
+        AuditAction.SecretViewed or AuditAction.SecretCopied => "access",
+        AuditAction.ProjectCreated or AuditAction.EnvironmentCreated or AuditAction.SecretCreated or AuditAction.ConfigurationImported => "create",
+        AuditAction.ProjectDeleted or AuditAction.EnvironmentDeleted or AuditAction.SecretDeleted => "delete",
+        _ => "edit"
+    };
+
     /// <summary>Local time and a readable sentence.</summary>
     public static (string When, string Text) Format(AuditEntry entry)
     {
@@ -34,6 +54,14 @@ public static class AuditText
             "Exported dotenv with values" => "dotenv.exported",
             "Exported sanitized dotenv" => "dotenv.template",
             "Updated preferences" => "preferences.updated",
+            _ when description.StartsWith("Created project ", StringComparison.Ordinal) => "project.created|" + description["Created project ".Length..],
+            _ when description.StartsWith("Created secret ", StringComparison.Ordinal) => "secret.created|" + description["Created secret ".Length..],
+            _ when description.StartsWith("Updated secret ", StringComparison.Ordinal) => "secret.updated|" + description["Updated secret ".Length..],
+            _ when description.StartsWith("Viewed secret ", StringComparison.Ordinal) => "secret.viewed|" + description["Viewed secret ".Length..],
+            _ when description.StartsWith("Copied secret ", StringComparison.Ordinal) => "secret.copied|" + description["Copied secret ".Length..],
+            _ when description.StartsWith("Deleted secret ", StringComparison.Ordinal) => "secret.deleted|" + description["Deleted secret ".Length..],
+            _ when description.StartsWith("Restored secret ", StringComparison.Ordinal) => "secret.restored|" + description["Restored secret ".Length..],
+            _ when description.StartsWith("Duplicated secret ", StringComparison.Ordinal) => "secret.duplicated|" + description["Duplicated secret ".Length..],
             _ => description
         };
         var code = source;

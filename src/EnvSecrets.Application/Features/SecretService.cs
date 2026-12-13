@@ -104,7 +104,7 @@ public sealed class SecretService
             await work.Secrets.AddAsync(secret, ct);
             await work.SecretVersions.AddAsync(Version(secret, 1, SecretVersionChangeType.Created, "Created"), ct);
             await work.Nodes.AddAsync(node, ct);
-            await work.Audit.AddAsync(_projects.Audit(environment.ProjectId, AuditedEntityType.Secret, secret.Id, AuditAction.SecretCreated, $"Created secret {secret.Path}"), ct);
+            await work.Audit.AddAsync(_projects.Audit(environment.ProjectId, AuditedEntityType.Secret, secret.Id, AuditAction.SecretCreated, "secret.created|" + secret.Path), ct);
             id = secret.Id;
         }, cancellationToken);
         return id;
@@ -134,7 +134,7 @@ public sealed class SecretService
                 await work.SecretVersions.AddAsync(Version(secret, version, SecretVersionChangeType.Updated, "Updated value"), ct);
             }
 
-            await work.Audit.AddAsync(_projects.Audit(environment.ProjectId, AuditedEntityType.Secret, secret.Id, AuditAction.SecretUpdated, $"Updated secret {secret.Path}"), ct);
+            await work.Audit.AddAsync(_projects.Audit(environment.ProjectId, AuditedEntityType.Secret, secret.Id, AuditAction.SecretUpdated, "secret.updated|" + secret.Path), ct);
         }, cancellationToken);
     }
 
@@ -149,7 +149,7 @@ public sealed class SecretService
             var secret = await RequireSecret(work, secretId, ct);
             var environment = await RequireEnvironment(work, secret.EnvironmentId, ct);
             revealed = ReadCanonical(secret);
-            await work.Audit.AddAsync(_projects.Audit(environment.ProjectId, AuditedEntityType.Secret, secret.Id, AuditAction.SecretViewed, $"Viewed secret {secret.Path}"), ct);
+            await work.Audit.AddAsync(_projects.Audit(environment.ProjectId, AuditedEntityType.Secret, secret.Id, AuditAction.SecretViewed, "secret.viewed|" + secret.Path), ct);
         }, cancellationToken);
         return revealed;
     }
@@ -165,7 +165,7 @@ public sealed class SecretService
             var secret = await RequireSecret(work, secretId, ct);
             var environment = await RequireEnvironment(work, secret.EnvironmentId, ct);
             revealed = ReadCanonical(secret);
-            await work.Audit.AddAsync(_projects.Audit(environment.ProjectId, AuditedEntityType.Secret, secret.Id, AuditAction.SecretCopied, $"Copied secret {secret.Path}"), ct);
+            await work.Audit.AddAsync(_projects.Audit(environment.ProjectId, AuditedEntityType.Secret, secret.Id, AuditAction.SecretCopied, "secret.copied|" + secret.Path), ct);
         }, cancellationToken);
         return revealed;
     }
@@ -187,7 +187,7 @@ public sealed class SecretService
             }
 
             work.Secrets.Remove(secret);
-            await work.Audit.AddAsync(_projects.Audit(environment.ProjectId, AuditedEntityType.Secret, secret.Id, AuditAction.SecretDeleted, $"Deleted secret {secret.Path}"), ct);
+            await work.Audit.AddAsync(_projects.Audit(environment.ProjectId, AuditedEntityType.Secret, secret.Id, AuditAction.SecretDeleted, "secret.deleted|" + secret.Path), ct);
         }, cancellationToken);
     }
 
@@ -253,7 +253,7 @@ public sealed class SecretService
             var canonical = ReadVersion(secret, source);
             var next = secret.ReplaceProtectedValue(Protect(secret.Id, secret.CurrentVersionNumber + 1, secret.ValueType, canonical));
             await work.SecretVersions.AddAsync(Version(secret, next, SecretVersionChangeType.Restored, $"Restored version {versionNumber}"), ct);
-            await work.Audit.AddAsync(_projects.Audit(environment.ProjectId, AuditedEntityType.Secret, secret.Id, AuditAction.SecretRestored, $"Restored secret {secret.Path} from version {versionNumber}"), ct);
+            await work.Audit.AddAsync(_projects.Audit(environment.ProjectId, AuditedEntityType.Secret, secret.Id, AuditAction.SecretRestored, "secret.restored|" + secret.Path), ct);
         }, cancellationToken);
     }
 
@@ -285,7 +285,7 @@ public sealed class SecretService
             await work.SecretVersions.AddAsync(Version(copy, 1, SecretVersionChangeType.Created, "Duplicated"), ct);
             await work.Nodes.AddAsync(node, ct);
             var environment = await RequireEnvironment(work, secret.EnvironmentId, ct);
-            await work.Audit.AddAsync(_projects.Audit(environment.ProjectId, AuditedEntityType.Secret, copy.Id, AuditAction.SecretCreated, $"Duplicated secret {secret.Path}"), ct);
+            await work.Audit.AddAsync(_projects.Audit(environment.ProjectId, AuditedEntityType.Secret, copy.Id, AuditAction.SecretCreated, "secret.duplicated|" + secret.Path), ct);
             created = copy.Id;
         }, cancellationToken);
         return created;

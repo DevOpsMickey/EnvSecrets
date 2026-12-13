@@ -26,10 +26,15 @@ public partial class ProjectListViewModel : DesktopViewModel
         Filter = filter;
         Icons = IconMap.Keys;
         Colors = ColorMap.Keys;
+        ArchiveLabel = Loc.Current.Translate("Common.Archive");
     }
 
     /// <summary>Opens a project in the workspace. The shell assigns this.</summary>
     public Func<Guid, Task> OpenProject { get; set; } = _ => Task.CompletedTask;
+
+    /// <summary>Label for archive or restore, following the selection.</summary>
+    [ObservableProperty]
+    private string archiveLabel;
 
     /// <summary>all, favorites, or recent.</summary>
     public string Filter { get; }
@@ -54,6 +59,13 @@ public partial class ProjectListViewModel : DesktopViewModel
     /// <summary>Search text.</summary>
     [ObservableProperty]
     private string search = string.Empty;
+
+    /// <summary>name or updated.</summary>
+    [ObservableProperty]
+    private string sort = "name";
+
+    /// <summary>Sort choices.</summary>
+    public string[] Sorts { get; } = ["name", "updated"];
 
     /// <summary>Include archived projects.</summary>
     [ObservableProperty]
@@ -105,6 +117,9 @@ public partial class ProjectListViewModel : DesktopViewModel
                     || project.Description.Contains(Search, StringComparison.OrdinalIgnoreCase));
             }
 
+            rows = Sort == "updated"
+                ? rows.OrderByDescending(project => project.UpdatedAtUtc)
+                : rows.OrderBy(project => project.Name, StringComparer.CurrentCultureIgnoreCase);
             if (Filter == "recent")
             {
                 rows = rows.OrderByDescending(project => project.UpdatedAtUtc).Take(12);
@@ -119,6 +134,13 @@ public partial class ProjectListViewModel : DesktopViewModel
             HasItems = Items.Count > 0;
         });
     }
+
+    partial void OnIncludeArchivedChanged(bool value) => _ = LoadAsync();
+
+    partial void OnSortChanged(string value) => _ = LoadAsync();
+
+    partial void OnSelectedChanged(ProjectSummary? value) =>
+        ArchiveLabel = Loc.Current.Translate(value?.IsArchived == true ? "Common.Restore" : "Common.Archive");
 
     /// <summary>Starts a new project.</summary>
     [RelayCommand]
@@ -138,12 +160,12 @@ public partial class ProjectListViewModel : DesktopViewModel
     [RelayCommand]
     private void BeginEdit()
     {
-        if (Selected is null)
+        if (!RequireSelection())
         {
             return;
         }
 
-        _editingId = Selected.Id;
+        _editingId = Selected!.Id;
         EditName = Selected.Name;
         EditDescription = Selected.Description;
         EditIcon = Selected.IconKey;
@@ -168,7 +190,11 @@ public partial class ProjectListViewModel : DesktopViewModel
             }
             else
             {
-                await _projects.CreateAsync(EditName, EditDescription, EditIcon, EditColor, CancellationToken.None);
+                var created = await _projects.CreateAsync(EditName, EditDescription, EditIcon, EditColor, CancellationToken.None);
+                if (EditFavorite)
+                {
+                    await _projects.SetFavoriteAsync(created, true, CancellationToken.None);
+                }
             }
 
             IsEditing = false;
@@ -180,24 +206,27 @@ public partial class ProjectListViewModel : DesktopViewModel
     [RelayCommand]
     private async Task OpenAsync()
     {
-        if (Selected is not null)
+        if (!RequireSelection())
         {
-            await OpenProject(Selected.Id);
+            return;
         }
+
+        await OpenProject(Selected!.Id);
     }
 
     /// <summary>Toggles the favorite flag.</summary>
     [RelayCommand]
     private async Task FavoriteAsync()
     {
-        if (Selected is null)
+        if (!RequireSelection())
         {
             return;
         }
 
+        var selected = Selected!;
         await RunAsync(async () =>
         {
-            await _projects.SetFavoriteAsync(Selected.Id, !Selected.IsFavorite, CancellationToken.None);
+            await _projects.SetFavoriteAsync(selected.Id, !selected.IsFavorite, CancellationToken.None);
             await LoadAsync();
         });
     }
@@ -206,15 +235,16 @@ public partial class ProjectListViewModel : DesktopViewModel
     [RelayCommand]
     private async Task ArchiveAsync()
     {
-        if (Selected is null)
+        if (!RequireSelection())
         {
             return;
         }
 
-        var archived = Selected.IsArchived;
+        var selected = Selected!;
+        var archived = selected.IsArchived;
         await RunAsync(async () =>
         {
-            await _projects.SetArchivedAsync(Selected.Id, !archived, CancellationToken.None);
+            await _projects.SetArchivedAsync(selected.Id, !archived, CancellationToken.None);
             await LoadAsync();
         });
     }
@@ -223,27 +253,36 @@ public partial class ProjectListViewModel : DesktopViewModel
     [RelayCommand]
     private async Task DeleteAsync()
     {
-        if (Selected is null)
+        if (!RequireSelection())
         {
             return;
         }
 
         var preferences = await _preferences.GetAsync(CancellationToken.None);
-        if (preferences.ConfirmBeforeDelete && !await Interaction.ConfirmAsync(Loc.Current.Translate("Project.DeleteConfirm")))
+        if (preferences.ConfirmBeforeDelete && !await Interaction.ConfirmAsync(Loc.Current.Translate("Project.DeleteConfirm"), true))
         {
             return;
         }
 
-        var id = Selected.Id;
+        var id = Selected!.Id;
         await RunAsync(async () =>
         {
             await _projects.DeleteAsync(id, CancellationToken.None);
             await LoadAsync();
         });
     }
-}
 
-/// <summary>Environment list grouped by the project name carried on each row.</summary>
+    private bool RequireSelection()
+    {
+        if (Selected is not null)
+        {
+            return true;
+        }
+
+        Error = Loc.Current.Translate("Common.SelectFirst");
+        return false;
+    }
+}
 public partial class EnvironmentListViewModel : DesktopViewModel
 {
     private readonly EnvironmentService _environments;
@@ -330,9 +369,18 @@ public partial class EnvironmentListViewModel : DesktopViewModel
     [ObservableProperty]
     private string newName = string.Empty;
 
+    /// <summary>Filters the loaded rows by name.</summary>
+    [ObservableProperty]
+    private string search = string.Empty;
+
+    private readonly List<EnvironmentSummary> _all = [];
+
     /// <summary>Whether at least one project exists.</summary>
     [ObservableProperty]
     private bool hasProjects;
+
+    /// <summary>Opens the environment's project. The shell assigns this.</summary>
+    public Func<Guid, Guid, Task> OpenEnvironment { get; set; } = (_, _) => Task.CompletedTask;
 
     /// <summary>Whether the editor is visible.</summary>
     [ObservableProperty]
@@ -353,15 +401,37 @@ public partial class EnvironmentListViewModel : DesktopViewModel
 
             SelectedProject ??= Projects.FirstOrDefault();
             HasProjects = Projects.Count > 0;
-            var rows = await _environments.ListAsync(null, CancellationToken.None);
-            Items.Clear();
-            foreach (var row in rows)
+            _all.Clear();
+            _all.AddRange(await _environments.ListAsync(null, CancellationToken.None));
+            ApplyFilter();
+        });
+    }
+
+    partial void OnSearchChanged(string value) => ApplyFilter();
+
+    partial void OnSelectedProjectChanged(ProjectSummary? value) => ApplyFilter();
+
+    private void ApplyFilter()
+    {
+        Items.Clear();
+        foreach (var row in _all)
+        {
+            if (SelectedProject is not null && row.ProjectId != SelectedProject.Id)
             {
-                Items.Add(row);
+                continue;
             }
 
-            HasItems = Items.Count > 0;
-        });
+            if (!string.IsNullOrWhiteSpace(Search)
+                && !row.Name.Contains(Search, StringComparison.CurrentCultureIgnoreCase)
+                && !row.Description.Contains(Search, StringComparison.CurrentCultureIgnoreCase))
+            {
+                continue;
+            }
+
+            Items.Add(row);
+        }
+
+        HasItems = Items.Count > 0;
     }
 
     /// <summary>Creates environments from the selected template.</summary>
@@ -398,12 +468,26 @@ public partial class EnvironmentListViewModel : DesktopViewModel
         });
     }
 
+    /// <summary>Opens the selected environment inside its project.</summary>
+    [RelayCommand]
+    private async Task OpenAsync()
+    {
+        if (Selected is null)
+        {
+            Error = Loc.Current.Translate("Environment.SelectFirst");
+            return;
+        }
+
+        await OpenEnvironment(Selected.ProjectId, Selected.Id);
+    }
+
     /// <summary>Opens the editor for the selection.</summary>
     [RelayCommand]
     private void BeginEdit()
     {
         if (Selected is null)
         {
+            Error = Loc.Current.Translate("Environment.SelectFirst");
             return;
         }
 
@@ -415,12 +499,17 @@ public partial class EnvironmentListViewModel : DesktopViewModel
         IsEditing = true;
     }
 
+    /// <summary>Closes the editor without saving.</summary>
+    [RelayCommand]
+    private void CancelEdit() => IsEditing = false;
+
     /// <summary>Saves the editor.</summary>
     [RelayCommand]
     private async Task SaveAsync()
     {
         if (Selected is null)
         {
+            Error = Loc.Current.Translate("Environment.SelectFirst");
             return;
         }
 
@@ -439,11 +528,12 @@ public partial class EnvironmentListViewModel : DesktopViewModel
     {
         if (Selected is null)
         {
+            Error = Loc.Current.Translate("Environment.SelectFirst");
             return;
         }
 
         var preferences = await _preferences.GetAsync(CancellationToken.None);
-        if (preferences.ConfirmBeforeDelete && !await Interaction.ConfirmAsync(Loc.Current.Translate("Environment.DeleteConfirm")))
+        if (preferences.ConfirmBeforeDelete && !await Interaction.ConfirmAsync(Loc.Current.Translate("Environment.DeleteConfirm"), true))
         {
             return;
         }
@@ -453,7 +543,7 @@ public partial class EnvironmentListViewModel : DesktopViewModel
         var deleteSecrets = false;
         if (hasSecrets)
         {
-            deleteSecrets = await Interaction.ConfirmAsync(Loc.Current.Translate("Environment.DeleteSecrets"));
+            deleteSecrets = await Interaction.ConfirmAsync(Loc.Current.Translate("Environment.DeleteSecrets"), true);
             if (!deleteSecrets)
             {
                 return;

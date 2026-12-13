@@ -1,6 +1,8 @@
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using EnvSecrets.Desktop.Localization;
 using EnvSecrets.Desktop.ViewModels;
 
@@ -26,7 +28,7 @@ public partial class MainWindow : Window
         };
         _idle.Start();
         AddHandler(PointerPressedEvent, (_, _) => Register(), handledEventsToo: true);
-        AddHandler(KeyDownEvent, (_, _) => Register(), handledEventsToo: true);
+        AddHandler(KeyDownEvent, OnWindowKeyDown, RoutingStrategies.Tunnel, handledEventsToo: true);
         Opened += (_, _) => EnsureTray();
         DataContextChanged += (_, _) => WatchVaultSize();
     }
@@ -100,6 +102,44 @@ public partial class MainWindow : Window
         }
     }
 
+    private void OnWindowKeyDown(object? sender, KeyEventArgs e)
+    {
+        Register();
+        if (DataContext is not MainWindowViewModel model)
+        {
+            return;
+        }
+
+        if (model.IsUnlocked && HandleShortcut(model, e))
+        {
+            return;
+        }
+
+        if (e.Key != Key.Enter || e.KeyModifiers != KeyModifiers.None || model.IsUnlocked)
+        {
+            return;
+        }
+
+        if (e.Source is TextBox { AcceptsReturn: true })
+        {
+            return;
+        }
+
+        e.Handled = true;
+        if (!string.IsNullOrEmpty(model.RecoveryKey))
+        {
+            _ = model.AcknowledgeRecoveryCommand.ExecuteAsync(null);
+        }
+        else if (model.IsCreatingVault)
+        {
+            _ = model.CreateVaultCommand.ExecuteAsync(null);
+        }
+        else
+        {
+            _ = model.UnlockCommand.ExecuteAsync(null);
+        }
+    }
+
     private void EnsureTray()
     {
         if (_tray is not null)
@@ -126,6 +166,139 @@ public partial class MainWindow : Window
             IsVisible = true
         };
         _tray.Clicked += (_, _) => RestoreFromTray();
+    }
+
+    private bool HandleShortcut(MainWindowViewModel model, KeyEventArgs e)
+    {
+        var typing = e.Source is TextBox;
+        if (e.Key == Key.Escape && !typing)
+        {
+            CancelCurrentEditor(model);
+            e.Handled = true;
+            return true;
+        }
+
+        if (e.KeyModifiers != KeyModifiers.Control)
+        {
+            if (e.Key == Key.Delete && !typing)
+            {
+                DeleteCurrent(model);
+                e.Handled = true;
+                return true;
+            }
+
+            return false;
+        }
+
+        switch (e.Key)
+        {
+            case Key.F:
+                FocusSearch();
+                e.Handled = true;
+                return true;
+            case Key.N when !typing:
+                CreateCurrent(model);
+                e.Handled = true;
+                return true;
+            case Key.S:
+                SaveCurrent(model);
+                e.Handled = true;
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    private void FocusSearch()
+    {
+        var box = this.GetVisualDescendants().OfType<TextBox>().FirstOrDefault(item => item.IsEffectivelyVisible && Equals(item.Tag, "search"));
+        box?.Focus();
+    }
+
+    private static ProjectListViewModel? CurrentProjects(MainWindowViewModel model) => model.Section switch
+    {
+        "Projects" => model.Projects,
+        "Favorites" => model.Favorites,
+        "Recent" => model.Recent,
+        _ => null
+    };
+
+    private static void CreateCurrent(MainWindowViewModel model)
+    {
+        if (model.Section == "Projects")
+        {
+            model.Projects.BeginCreateCommand.Execute(null);
+        }
+    }
+
+    private static void SaveCurrent(MainWindowViewModel model)
+    {
+        var projects = CurrentProjects(model);
+        if (projects?.IsEditing == true)
+        {
+            projects.SaveCommand.Execute(null);
+            return;
+        }
+
+        if (model.Section == "Environments" && model.Environments.IsEditing)
+        {
+            model.Environments.SaveCommand.Execute(null);
+            return;
+        }
+
+        if (model.Section == "Settings")
+        {
+            model.SaveSettingsCommand.Execute(null);
+        }
+    }
+
+    private static void CancelCurrentEditor(MainWindowViewModel model)
+    {
+        var projects = CurrentProjects(model);
+        if (projects?.IsEditing == true)
+        {
+            projects.CancelEditCommand.Execute(null);
+            return;
+        }
+
+        if (model.Section == "Environments" && model.Environments.IsEditing)
+        {
+            model.Environments.CancelEditCommand.Execute(null);
+        }
+    }
+
+    private static void DeleteCurrent(MainWindowViewModel model)
+    {
+        var projects = CurrentProjects(model);
+        if (projects is not null)
+        {
+            projects.DeleteCommand.Execute(null);
+            return;
+        }
+
+        if (model.Section == "Environments")
+        {
+            model.Environments.DeleteCommand.Execute(null);
+            return;
+        }
+
+        if (model.Section == "Workspace")
+        {
+            model.Workspace.DeleteSecretCommand.Execute(null);
+        }
+    }
+
+    private void OnRowPointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (sender is not ListBox list || !e.GetCurrentPoint(list).Properties.IsRightButtonPressed)
+        {
+            return;
+        }
+
+        if ((e.Source as Control)?.FindAncestorOfType<ListBoxItem>() is { DataContext: not null } item)
+        {
+            list.SelectedItem = item.DataContext;
+        }
     }
 
     private void RestoreFromTray()

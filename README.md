@@ -1,42 +1,44 @@
 # EnvSecrets
 
-Aplicación de escritorio para guardar la configuración de tus proyectos y sus secretos en este equipo. Los valores se cifran con AES-256-GCM. La contraseña maestra no se guarda.
+EnvSecrets is a local Windows desktop vault for project configuration and secrets. It keeps environment variables, JSON config, and `.env` files on this computer. Secret values are encrypted with AES-256-GCM. The master password is never stored.
 
-Cada proyecto tiene entornos (Development, Production y los que definas). La configuración se ve como un árbol JSON, también se puede importar y exportar `.env`, y cada cambio de un secreto deja una versión anterior.
+Each project has environments such as Development and Production. Configuration is shown as a JSON tree. You can import and export `.env` files, and every secret change keeps a previous version.
 
-## Probarlo
+The database file itself is not fully encrypted. Project names, paths, and audit text can be read if someone copies `vault.db`. Secret values stay encrypted.
 
-Necesitas Windows y el [.NET SDK 10](https://dotnet.microsoft.com/download).
+## Download
+
+The portable Windows executable, with no installer, is on [Releases](https://github.com/DevOpsMickey/EnvSecrets/releases).
+
+## Run from source
+
+You need Windows and the [.NET SDK 10](https://dotnet.microsoft.com/download).
 
 ```powershell
 dotnet run --project src/EnvSecrets.Desktop/EnvSecrets.Desktop.csproj
 ```
 
-La primera vez creas la bóveda con una contraseña de al menos 12 caracteres. La clave de recuperación se muestra una sola vez: guárdala fuera de la computadora. Los datos quedan en `%LocalAppData%\EnvSecrets\vault.db`.
+The first launch creates a vault with a master password of at least 12 characters. The recovery key is shown once. Store it outside this computer. Data is saved in `%LocalAppData%\EnvSecrets\vault.db`.
 
-Para compilar y ejecutar las pruebas:
+Build and run the tests:
 
 ```powershell
 ./scripts/verify.ps1
 ```
 
-Para generar un ejecutable de Windows, sin instalarlo:
+Build a portable Windows executable:
 
 ```powershell
 ./scripts/publish.ps1
 ```
 
-El resultado queda en `artifacts/publish/EnvSecrets.Desktop.exe`.
+The executable is written to `artifacts/publish/EnvSecrets.Desktop.exe`.
 
-## Descargar
+## What it includes
 
-El ejecutable portable para Windows, sin instalación, está en [Releases](https://github.com/DevOpsMickey/EnvSecrets/releases).
+- Projects, favorites, recent projects, and environments
+- Configuration tree, secret history, and an audit log that does not show secret values
+- JSON and `.env` import and export
+- Light, dark, and system theme, in Spanish (es-MX) and English (en-US)
 
-## Qué incluye
-
-- Proyectos, favoritos, recientes y entornos
-- Árbol de configuración, historial y auditoría sin valores secretos
-- Importación y exportación JSON y `.env`
-- Tema claro, oscuro o del sistema, en español (es-MX) e inglés (en-US)
-
-Licencia MIT. Ver [LICENSE](LICENSE).
+MIT license. See [LICENSE](LICENSE).

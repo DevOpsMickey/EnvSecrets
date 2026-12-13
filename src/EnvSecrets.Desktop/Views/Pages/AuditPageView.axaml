@@ -1,0 +1,32 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:EnvSecrets.Desktop.ViewModels"
+             xmlns:loc="using:EnvSecrets.Desktop.Localization"
+             x:Class="EnvSecrets.Desktop.Views.Pages.AuditPageView"
+             x:DataType="vm:MainWindowViewModel">
+    <DockPanel Margin="{DynamicResource PagePadding}">
+        <StackPanel DockPanel.Dock="Top" Spacing="4" Margin="0,0,0,12">
+            <TextBlock Classes="title" Text="{loc:Tr Audit.Title}"/>
+            <TextBlock Classes="caption" Text="{loc:Tr Audit.Subtitle}"/>
+        </StackPanel>
+        <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+            <TextBox Width="240" Margin="0,0,8,8" Tag="search" Watermark="{loc:Tr Common.Search}" Text="{Binding AuditSearch}"/>
+            <ComboBox Width="160" Margin="0,0,8,8" ItemsSource="{Binding AuditKinds}" SelectedItem="{Binding AuditKind}" ItemTemplate="{StaticResource AuditKindChoice}"/>
+            <ComboBox Width="160" Margin="0,0,8,8" ItemsSource="{Binding AuditPeriods}" SelectedItem="{Binding AuditPeriod}" ItemTemplate="{StaticResource AuditPeriodChoice}"/>
+            <Button Content="{loc:Tr Common.Refresh}" Command="{Binding LoadAuditCommand}"/>
+        </WrapPanel>
+        <TextBlock DockPanel.Dock="Top" Classes="caption" Text="{loc:Tr Audit.Empty}" IsVisible="{Binding !HasAudit}" Margin="0,0,0,8"/>
+        <ListBox Classes="rows" ItemsSource="{Binding AuditEntries}">
+            <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="loc:AuditLine">
+                    <Grid ColumnDefinitions="140,110,*,160">
+                        <TextBlock Classes="caption" Text="{Binding When}" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="1" Text="{Binding Kind, Converter={StaticResource AuditKindLabel}}" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="2" Text="{Binding Text}" TextWrapping="Wrap" Margin="8,0"/>
+                        <TextBlock Grid.Column="3" Classes="caption" Text="{Binding Project}" VerticalAlignment="Center"/>
+                    </Grid>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+    </DockPanel>
+</UserControl>

@@ -79,6 +79,7 @@ public partial class App : Avalonia.Application
             all.OpenProject = shell.OpenProjectAsync;
             favorites.OpenProject = shell.OpenProjectAsync;
             recent.OpenProject = shell.OpenProjectAsync;
+            shell.Environments.OpenEnvironment = shell.OpenEnvironmentAsync;
             desktop.ShutdownRequested += (_, _) => _services.Dispose();
             var window = new MainWindow { DataContext = shell };
             interaction.Owner = window;

@@ -4,9 +4,7 @@
         xmlns:dto="using:EnvSecrets.Application.DTOs"
         xmlns:loc="using:EnvSecrets.Desktop.Localization"
         xmlns:controls="using:EnvSecrets.Desktop.Controls"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        mc:Ignorable="d" d:DesignWidth="1100" d:DesignHeight="720"
+        xmlns:pages="using:EnvSecrets.Desktop.Views.Pages"
         x:Class="EnvSecrets.Desktop.Views.MainWindow"
         x:Name="Root"
         x:DataType="vm:MainWindowViewModel"
@@ -15,231 +13,82 @@
         Width="440" Height="600" MinWidth="400" MinHeight="520"
         WindowStartupLocation="CenterScreen"
         FontSize="{DynamicResource AppFontSize}">
-
-    <Window.Resources>
-        <loc:KeyLabelConverter x:Key="IconLabel" Prefix="Icon."/>
-        <loc:KeyLabelConverter x:Key="ColorLabel" Prefix="Color."/>
-        <loc:KeyLabelConverter x:Key="TemplateLabel" Prefix="Template."/>
-        <loc:KeyLabelConverter x:Key="ThemeLabel" Prefix="Theme."/>
-        <loc:KeyLabelConverter x:Key="FontLabel" Prefix="Font."/>
-        <loc:KeyLabelConverter x:Key="DensityLabel" Prefix="Density."/>
-        <loc:KeyLabelConverter x:Key="LanguageLabel" Prefix="Language."/>
-        <loc:KeyLabelConverter x:Key="SectionLabel" Prefix="Section."/>
-        <DataTemplate x:Key="IconChoice" x:CompileBindings="False">
-            <StackPanel Orientation="Horizontal" Spacing="8">
-                <controls:IconPresenter IconKey="{Binding}"/>
-                <TextBlock Text="{Binding Converter={StaticResource IconLabel}}" VerticalAlignment="Center"/>
-            </StackPanel>
-        </DataTemplate>
-        <DataTemplate x:Key="ColorChoice" x:CompileBindings="False">
-            <StackPanel Orientation="Horizontal" Spacing="8">
-                <controls:ColorSwatch ColorKey="{Binding}" VerticalAlignment="Center"/>
-                <TextBlock Text="{Binding Converter={StaticResource ColorLabel}}" VerticalAlignment="Center"/>
-            </StackPanel>
-        </DataTemplate>
-        <DataTemplate x:Key="TemplateChoice" x:CompileBindings="False"><TextBlock Text="{Binding Converter={StaticResource TemplateLabel}}"/></DataTemplate>
-        <DataTemplate x:Key="ThemeChoice" x:CompileBindings="False"><TextBlock Text="{Binding Converter={StaticResource ThemeLabel}}"/></DataTemplate>
-        <DataTemplate x:Key="FontChoice" x:CompileBindings="False"><TextBlock Text="{Binding Converter={StaticResource FontLabel}}"/></DataTemplate>
-        <DataTemplate x:Key="DensityChoice" x:CompileBindings="False"><TextBlock Text="{Binding Converter={StaticResource DensityLabel}}"/></DataTemplate>
-        <DataTemplate x:Key="LanguageChoice" x:CompileBindings="False"><TextBlock Text="{Binding Converter={StaticResource LanguageLabel}}"/></DataTemplate>
-        <DataTemplate x:Key="SectionChoice" x:CompileBindings="False"><TextBlock Text="{Binding Converter={StaticResource SectionLabel}}"/></DataTemplate>
-        <DataTemplate x:Key="ProjectPage" x:DataType="vm:ProjectListViewModel">
-            <DockPanel Margin="{DynamicResource PagePadding}">
-                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="8" Margin="0,0,0,12">
-                    <TextBox Width="220" Watermark="{loc:Tr Common.Search}" Text="{Binding Search}"/>
-                    <Button Content="{loc:Tr Common.Search}" Command="{Binding LoadCommand}"/>
-                    <CheckBox Content="{loc:Tr Project.IncludeArchived}" IsChecked="{Binding IncludeArchived}" IsVisible="{Binding Filter, Converter={x:Static loc:EqConverter.Instance}, ConverterParameter=all}"/>
-                    <Button Classes="primary" Content="{loc:Tr Project.New}" Command="{Binding BeginCreateCommand}" IsVisible="{Binding Filter, Converter={x:Static loc:EqConverter.Instance}, ConverterParameter=all}"/>
-                    <Button Content="{loc:Tr Common.Open}" Command="{Binding OpenCommand}"/>
-                    <Button Content="{loc:Tr Common.Edit}" Command="{Binding BeginEditCommand}"/>
-                    <Button Content="{loc:Tr Common.Favorite}" Command="{Binding FavoriteCommand}"/>
-                    <Button Content="{loc:Tr Common.Archive}" Command="{Binding ArchiveCommand}"/>
-                    <Button Content="{loc:Tr Common.Delete}" Command="{Binding DeleteCommand}"/>
-                </StackPanel>
-                <Border DockPanel.Dock="Bottom" IsVisible="{Binding IsEditing}" Padding="12" Margin="0,12,0,0" BorderThickness="1" BorderBrush="{DynamicResource LineBrush}" Background="{DynamicResource SurfaceBackground}">
-                    <StackPanel Spacing="8">
-                        <TextBlock Text="{loc:Tr Project.Edit}" FontWeight="SemiBold"/>
-                        <TextBox Watermark="{loc:Tr Common.Name}" Text="{Binding EditName}"/>
-                        <TextBox Watermark="{loc:Tr Common.Description}" Text="{Binding EditDescription}" AcceptsReturn="True" MinHeight="60"/>
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <ComboBox Width="180" ItemsSource="{Binding Icons}" SelectedItem="{Binding EditIcon}" ItemTemplate="{StaticResource IconChoice}"/>
-                            <ComboBox Width="160" ItemsSource="{Binding Colors}" SelectedItem="{Binding EditColor}" ItemTemplate="{StaticResource ColorChoice}"/>
-                            <CheckBox Content="{loc:Tr Common.Favorite}" IsChecked="{Binding EditFavorite}"/>
-                        </StackPanel>
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <Button Classes="primary" Content="{loc:Tr Common.Save}" Command="{Binding SaveCommand}"/>
-                            <Button Content="{loc:Tr Common.Cancel}" Command="{Binding CancelEditCommand}"/>
-                        </StackPanel>
-                    </StackPanel>
-                </Border>
-                <TextBlock DockPanel.Dock="Top" Text="{loc:Tr Project.Empty}" IsVisible="{Binding !HasItems}" Opacity="0.7" Margin="0,0,0,8"/>
-                <ListBox ItemsSource="{Binding Items}" SelectedItem="{Binding Selected}">
-                    <ListBox.ItemTemplate>
-                        <DataTemplate x:DataType="dto:ProjectSummary">
-                            <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto,Auto" Margin="0,4">
-                                <controls:ColorSwatch Grid.Column="0" ColorKey="{Binding ColorKey}" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                <controls:IconPresenter Grid.Column="1" IconKey="{Binding IconKey}" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                <StackPanel Grid.Column="2">
-                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
-                                    <TextBlock Text="{Binding Description}" Opacity="0.7" TextTrimming="CharacterEllipsis"/>
-                                </StackPanel>
-                                <TextBlock Grid.Column="3" Text="{Binding EnvironmentCount}" Margin="12,0" VerticalAlignment="Center"/>
-                                <TextBlock Grid.Column="4" Text="{Binding SecretCount}" Margin="12,0" VerticalAlignment="Center"/>
-                                <TextBlock Grid.Column="5" Text="{Binding UpdatedAtUtc}" Margin="12,0" VerticalAlignment="Center" Opacity="0.7"/>
-                            </Grid>
-                        </DataTemplate>
-                    </ListBox.ItemTemplate>
-                </ListBox>
-            </DockPanel>
-        </DataTemplate>
-    </Window.Resources>
-
     <Grid>
-        <Grid IsVisible="{Binding IsUnlocked}" ColumnDefinitions="240,*" RowDefinitions="*,Auto">
-            <Border Grid.RowSpan="2" Background="{DynamicResource SidebarBackground}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,1,0" Padding="12">
+        <Grid IsVisible="{Binding IsUnlocked}" ColumnDefinitions="248,*" RowDefinitions="*,Auto">
+            <Border Grid.RowSpan="2" Background="{DynamicResource SidebarBackground}" BorderBrush="{DynamicResource SeparatorBrush}" BorderThickness="0,0,1,0" Padding="12,16">
                 <DockPanel>
-                    <StackPanel DockPanel.Dock="Bottom" Spacing="8">
-                        <TextBlock Text="{loc:Tr Vault.Unlocked}" Opacity="0.7"/>
+                    <StackPanel DockPanel.Dock="Bottom" Spacing="8" Margin="4,12,4,0">
+                        <TextBlock Classes="caption" Text="{loc:Tr Vault.Unlocked}"/>
                         <Button Content="{loc:Tr Vault.Lock}" Command="{Binding LockCommand}" HorizontalAlignment="Stretch"/>
                     </StackPanel>
-                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="8" Margin="4,4,4,16">
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="10" Margin="8,0,8,16">
                         <Image Width="22" Height="22" Source="avares://EnvSecrets.Desktop/Assets/envsecrets.png"/>
                         <TextBlock Text="EnvSecrets" FontWeight="SemiBold" VerticalAlignment="Center"/>
                     </StackPanel>
-                    <ItemsControl ItemsSource="{Binding Navigation}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate x:DataType="vm:NavigationItem">
-                                <Button Classes="nav" Margin="0,2" Command="{Binding #Root.DataContext.NavigateCommand}" CommandParameter="{Binding Key}">
-                                    <StackPanel Orientation="Horizontal" Spacing="8">
-                                        <controls:IconPresenter IconKey="{Binding IconKey}" VerticalAlignment="Center"/>
-                                        <TextBlock Text="{Binding Title}" VerticalAlignment="Center"/>
-                                    </StackPanel>
-                                </Button>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
+                    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                        <ItemsControl ItemsSource="{Binding Navigation}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:NavigationItem">
+                                    <Button Classes="nav" Classes.selected="{Binding IsSelected}" Margin="0,1" Command="{Binding #Root.DataContext.NavigateCommand}" CommandParameter="{Binding Key}">
+                                        <StackPanel Orientation="Horizontal" Spacing="10">
+                                            <controls:IconPresenter IconKey="{Binding IconKey}" VerticalAlignment="Center"/>
+                                            <TextBlock Text="{Binding Title}" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
                 </DockPanel>
             </Border>
 
             <Grid Grid.Column="1">
-                <ScrollViewer IsVisible="{Binding Section, Converter={x:Static loc:EqConverter.Instance}, ConverterParameter=Dashboard}" Padding="{DynamicResource PagePadding}">
-                    <StackPanel Spacing="16">
-                        <TextBlock Text="{loc:Tr Dashboard.Title}" FontSize="20" FontWeight="SemiBold"/>
-                        <TextBlock Text="{loc:Tr Dashboard.Start}" TextWrapping="Wrap" MaxWidth="560" Foreground="{DynamicResource MutedBrush}" IsVisible="{Binding !HasProjects}"/>
-                        <StackPanel Orientation="Horizontal" Spacing="24">
-                            <StackPanel><TextBlock Text="{loc:Tr Dashboard.Projects}" Opacity="0.7"/><TextBlock Text="{Binding ProjectCount}" FontSize="22"/></StackPanel>
-                            <StackPanel><TextBlock Text="{loc:Tr Dashboard.Environments}" Opacity="0.7"/><TextBlock Text="{Binding EnvironmentCount}" FontSize="22"/></StackPanel>
-                            <StackPanel><TextBlock Text="{loc:Tr Dashboard.Secrets}" Opacity="0.7"/><TextBlock Text="{Binding SecretCount}" FontSize="22"/></StackPanel>
-                        </StackPanel>
-                        <TextBlock Text="{loc:Tr Dashboard.Favorites}" FontWeight="SemiBold"/>
-                        <ItemsControl ItemsSource="{Binding FavoritesPreview}">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate x:DataType="dto:ProjectSummary">
-                                    <TextBlock Text="{Binding Name}" Margin="0,2"/>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                        <TextBlock Text="{loc:Tr Dashboard.Activity}" FontWeight="SemiBold"/>
-                        <TextBlock Text="{loc:Tr Dashboard.EmptyActivity}" Opacity="0.7" IsVisible="{Binding !HasActivity}"/>
-                        <ItemsControl ItemsSource="{Binding Activity}">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate x:DataType="loc:AuditLine">
-                                    <TextBlock Margin="0,2"><Run Text="{Binding When}"/><Run Text="  "/><Run Text="{Binding Text}"/></TextBlock>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </StackPanel>
-                </ScrollViewer>
-
-                <ContentControl Content="{Binding Projects}" ContentTemplate="{StaticResource ProjectPage}" IsVisible="{Binding Section, Converter={x:Static loc:EqConverter.Instance}, ConverterParameter=Projects}"/>
-                <ContentControl Content="{Binding Favorites}" ContentTemplate="{StaticResource ProjectPage}" IsVisible="{Binding Section, Converter={x:Static loc:EqConverter.Instance}, ConverterParameter=Favorites}"/>
-                <ContentControl Content="{Binding Recent}" ContentTemplate="{StaticResource ProjectPage}" IsVisible="{Binding Section, Converter={x:Static loc:EqConverter.Instance}, ConverterParameter=Recent}"/>
-
-                <DockPanel IsVisible="{Binding Section, Converter={x:Static loc:EqConverter.Instance}, ConverterParameter=Environments}" Margin="{DynamicResource PagePadding}">
-                    <StackPanel DockPanel.Dock="Top" Spacing="8" Margin="0,0,0,12">
-                        <TextBlock Text="{loc:Tr Environment.Help}" TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}"/>
-                        <TextBlock Text="{loc:Tr Environment.NeedProject}" TextWrapping="Wrap" IsVisible="{Binding !Environments.HasProjects}"/>
-                        <TextBlock Text="{Binding Environments.Error}" Foreground="#B91C1C" TextWrapping="Wrap"/>
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <ComboBox Width="220" ItemsSource="{Binding Environments.Projects}" SelectedItem="{Binding Environments.SelectedProject}">
-                                <ComboBox.ItemTemplate>
-                                    <DataTemplate x:DataType="dto:ProjectSummary"><TextBlock Text="{Binding Name}"/></DataTemplate>
-                                </ComboBox.ItemTemplate>
-                            </ComboBox>
-                            <TextBox Width="180" Watermark="{loc:Tr Environment.NameHint}" Text="{Binding Environments.NewName}"/>
-                            <ComboBox Width="160" ItemsSource="{Binding Environments.Templates}" SelectedItem="{Binding Environments.Template}" ItemTemplate="{StaticResource TemplateChoice}"/>
-                            <Button Classes="primary" Content="{loc:Tr Environment.New}" Command="{Binding Environments.CreateCommand}"/>
-                        </StackPanel>
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <Button Content="{loc:Tr Common.Edit}" Command="{Binding Environments.BeginEditCommand}"/>
-                            <Button Content="{loc:Tr Common.Delete}" Command="{Binding Environments.DeleteCommand}"/>
-                            <Button Content="{loc:Tr Import.DotEnv}" Command="{Binding Environments.ImportDotEnvCommand}"/>
-                            <Button Content="{loc:Tr Export.DotEnvValues}" Command="{Binding Environments.ExportDotEnvCommand}"/>
-                        </StackPanel>
-                    </StackPanel>
-                    <TextBox DockPanel.Dock="Top" Watermark="{loc:Tr Template.Custom}" Text="{Binding Environments.CustomNames}" AcceptsReturn="True" MinHeight="48" Margin="0,0,0,12" IsVisible="{Binding Environments.Template, Converter={x:Static loc:EqConverter.Instance}, ConverterParameter=Custom}"/>
-                    <Border DockPanel.Dock="Bottom" IsVisible="{Binding Environments.IsEditing}" Padding="12" Margin="0,12,0,0" BorderThickness="1" BorderBrush="{DynamicResource LineBrush}">
-                        <StackPanel Spacing="8">
-                            <TextBlock Text="{loc:Tr Environment.Edit}" FontWeight="SemiBold"/>
-                            <TextBox Text="{Binding Environments.EditName}"/>
-                            <TextBox Text="{Binding Environments.EditDescription}"/>
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <ComboBox Width="180" ItemsSource="{Binding Environments.Icons}" SelectedItem="{Binding Environments.EditIcon}" ItemTemplate="{StaticResource IconChoice}"/>
-                                <ComboBox Width="160" ItemsSource="{Binding Environments.Colors}" SelectedItem="{Binding Environments.EditColor}" ItemTemplate="{StaticResource ColorChoice}"/>
-                                <CheckBox Content="{loc:Tr Environment.Default}" IsChecked="{Binding Environments.EditDefault}"/>
-                            </StackPanel>
-                            <Button Classes="primary" Content="{loc:Tr Common.Save}" Command="{Binding Environments.SaveCommand}" HorizontalAlignment="Left"/>
-                        </StackPanel>
-                    </Border>
-                    <TextBlock DockPanel.Dock="Top" Text="{loc:Tr Environment.Empty}" IsVisible="{Binding !Environments.HasItems}" Opacity="0.7" Margin="0,0,0,8"/>
-                    <ListBox ItemsSource="{Binding Environments.Items}" SelectedItem="{Binding Environments.Selected}">
-                        <ListBox.ItemTemplate>
-                            <DataTemplate x:DataType="dto:EnvironmentSummary">
-                                <Grid ColumnDefinitions="Auto,*,Auto,Auto" Margin="0,4">
-                                    <controls:IconPresenter Grid.Column="0" IconKey="{Binding IconKey}" Margin="0,0,8,0"/>
-                                    <StackPanel Grid.Column="1">
-                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
-                                        <TextBlock Opacity="0.7"><Run Text="{Binding ProjectName}"/><Run Text="  "/><Run Text="{Binding Description}"/></TextBlock>
-                                    </StackPanel>
-                                    <TextBlock Grid.Column="2" Text="{Binding SecretCount}" Margin="12,0" VerticalAlignment="Center"/>
-                                    <TextBlock Grid.Column="3" Text="{loc:Tr Environment.Default}" IsVisible="{Binding IsDefault}" VerticalAlignment="Center" Opacity="0.7"/>
-                                </Grid>
-                            </DataTemplate>
-                        </ListBox.ItemTemplate>
-                    </ListBox>
-                </DockPanel>
+                <pages:DashboardView IsVisible="{Binding Section, Converter={x:Static loc:EqConverter.Instance}, ConverterParameter=Dashboard}"/>
+                <pages:ProjectBrowserView DataContext="{Binding Projects}" IsVisible="{Binding #Root.DataContext.Section, Converter={x:Static loc:EqConverter.Instance}, ConverterParameter=Projects}"/>
+                <pages:ProjectBrowserView DataContext="{Binding Favorites}" IsVisible="{Binding #Root.DataContext.Section, Converter={x:Static loc:EqConverter.Instance}, ConverterParameter=Favorites}"/>
+                <pages:ProjectBrowserView DataContext="{Binding Recent}" IsVisible="{Binding #Root.DataContext.Section, Converter={x:Static loc:EqConverter.Instance}, ConverterParameter=Recent}"/>
+                <pages:EnvironmentPageView IsVisible="{Binding Section, Converter={x:Static loc:EqConverter.Instance}, ConverterParameter=Environments}"/>
+                <pages:AuditPageView IsVisible="{Binding Section, Converter={x:Static loc:EqConverter.Instance}, ConverterParameter=Audit}"/>
+                <pages:SettingsPageView IsVisible="{Binding Section, Converter={x:Static loc:EqConverter.Instance}, ConverterParameter=Settings}"/>
+                <pages:AboutPageView IsVisible="{Binding Section, Converter={x:Static loc:EqConverter.Instance}, ConverterParameter=About}"/>
 
                 <Grid IsVisible="{Binding Section, Converter={x:Static loc:EqConverter.Instance}, ConverterParameter=Workspace}" ColumnDefinitions="220,2*,*" Margin="{DynamicResource PagePadding}">
                     <DockPanel Grid.Column="0" Margin="0,0,12,0">
-                        <Button DockPanel.Dock="Top" Content="{loc:Tr Common.Back}" Command="{Binding NavigateCommand}" CommandParameter="Projects" HorizontalAlignment="Left" Margin="0,0,0,8"/>
-                        <ListBox ItemsSource="{Binding Workspace.Environments}" SelectedItem="{Binding Workspace.SelectedEnvironment}">
+                        <Button DockPanel.Dock="Top" Classes="quiet" Content="{loc:Tr Common.Back}" Command="{Binding NavigateCommand}" CommandParameter="Projects" HorizontalAlignment="Left" Margin="0,0,0,8"/>
+                        <ListBox Classes="rows" ItemsSource="{Binding Workspace.Environments}" SelectedItem="{Binding Workspace.SelectedEnvironment}">
                             <ListBox.ItemTemplate>
-                                <DataTemplate x:DataType="dto:EnvironmentSummary"><TextBlock Text="{Binding Name}" Margin="0,4"/></DataTemplate>
+                                <DataTemplate x:DataType="dto:EnvironmentSummary">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <controls:IconPresenter IconKey="{Binding IconKey}"/>
+                                        <TextBlock Text="{Binding Name}" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </DataTemplate>
                             </ListBox.ItemTemplate>
                         </ListBox>
                     </DockPanel>
                     <DockPanel Grid.Column="1" Margin="0,0,12,0">
-                        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="8" Margin="0,0,0,8">
-                            <TextBox Width="160" Watermark="{loc:Tr Common.Search}" Text="{Binding Workspace.Search}"/>
-                            <Button Content="{loc:Tr Common.Search}" Command="{Binding Workspace.SearchCommand}"/>
-                            <Button Content="{loc:Tr Import.Title}" Command="{Binding Workspace.BeginJsonImportCommand}"/>
-                            <Button Content="{loc:Tr Import.DotEnv}" Command="{Binding Workspace.BeginDotEnvImportCommand}"/>
-                        </StackPanel>
-                        <ItemsControl DockPanel.Dock="Top" ItemsSource="{Binding Workspace.SearchResults}" Margin="0,0,0,8">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate x:DataType="dto:SecretSummary">
-                                    <TextBlock Text="{Binding Path}" Opacity="0.8"/>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
+                        <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                            <TextBox Width="180" Margin="0,0,8,8" Tag="search" Watermark="{loc:Tr Common.Search}" Text="{Binding Workspace.Search}" controls:InputActions.EnterCommand="{Binding Workspace.SearchCommand}"/>
+                            <Button Margin="0,0,8,8" Content="{loc:Tr Common.Search}" Command="{Binding Workspace.SearchCommand}"/>
+                            <Button Margin="0,0,8,8" Content="{loc:Tr Import.Title}" Command="{Binding Workspace.BeginJsonImportCommand}"/>
+                            <Button Margin="0,0,8,8" Content="{loc:Tr Import.DotEnv}" Command="{Binding Workspace.BeginDotEnvImportCommand}"/>
+                        </WrapPanel>
+                        <TextBlock DockPanel.Dock="Top" Text="{Binding Workspace.Error}" Foreground="{DynamicResource ErrorBrush}" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                        <ListBox DockPanel.Dock="Top" Classes="rows" MaxHeight="120" Margin="0,0,0,8" ItemsSource="{Binding Workspace.SearchResults}" SelectedItem="{Binding Workspace.SelectedSearch}" IsVisible="{Binding Workspace.HasSearchResults}"
+                                 controls:InputActions.EnterCommand="{Binding Workspace.OpenSearchCommand}"
+                                 controls:InputActions.DoubleCommand="{Binding Workspace.OpenSearchCommand}">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate x:DataType="dto:SecretSummary"><TextBlock Text="{Binding Path}"/></DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
                         <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="8" Margin="0,8,0,0">
                             <Button Content="{loc:Tr Export.Sanitized}" Command="{Binding Workspace.ExportSanitizedCommand}"/>
                             <Button Content="{loc:Tr Export.WithValues}" Command="{Binding Workspace.ExportRealCommand}"/>
                             <Button Content="{loc:Tr Export.DotEnv}" Command="{Binding Workspace.ExportDotEnvSanitizedCommand}"/>
                             <Button Content="{loc:Tr Export.WithValues}" Command="{Binding Workspace.ExportDotEnvRealCommand}"/>
                         </StackPanel>
-                        <TextBlock DockPanel.Dock="Top" Text="{loc:Tr Explorer.Empty}" Opacity="0.7" Margin="0,0,0,8"/>
-                        <TreeView ItemsSource="{Binding Workspace.Roots}" SelectedItem="{Binding Workspace.SelectedNode}">
+                        <TextBlock DockPanel.Dock="Top" Classes="caption" Text="{loc:Tr Explorer.Empty}" IsVisible="{Binding Workspace.ShowEmptyExplorer}" Margin="0,0,0,8"/>
+                        <TreeView ItemsSource="{Binding Workspace.Roots}" SelectedItem="{Binding Workspace.SelectedNode}" controls:InputActions.DoubleCommand="{Binding Workspace.RevealSelectedCommand}">
                             <TreeView.DataTemplates>
                                 <TreeDataTemplate DataType="dto:ConfigurationTreeNode" ItemsSource="{Binding Children}">
                                     <TextBlock Text="{Binding Name}"/>
@@ -249,38 +98,39 @@
                     </DockPanel>
                     <ScrollViewer Grid.Column="2">
                         <StackPanel Spacing="8">
-                            <TextBlock Text="{loc:Tr Secret.New}" FontWeight="SemiBold"/>
-                            <TextBox Watermark="{loc:Tr Common.Name}" Text="{Binding Workspace.NewName}"/>
-                            <TextBox Watermark="{loc:Tr Secret.Value}" Text="{Binding Workspace.NewValue}"/>
-                            <ComboBox ItemsSource="{Binding Workspace.SecretTypes}" SelectedItem="{Binding Workspace.NewType}"/>
-                            <ComboBox ItemsSource="{Binding Workspace.ValueTypes}" SelectedItem="{Binding Workspace.NewValueType}"/>
+                            <TextBlock Classes="section" Text="{loc:Tr Secret.New}"/>
+                            <TextBlock Text="{loc:Tr Common.Name}"/>
+                            <TextBox Text="{Binding Workspace.NewName}" controls:InputActions.EnterCommand="{Binding Workspace.CreateSecretCommand}"/>
+                            <TextBlock Text="{loc:Tr Secret.Value}"/>
+                            <TextBox Text="{Binding Workspace.NewValue}" controls:InputActions.EnterCommand="{Binding Workspace.CreateSecretCommand}"/>
+                            <ComboBox ItemsSource="{Binding Workspace.SecretTypes}" SelectedItem="{Binding Workspace.NewType}" ItemTemplate="{StaticResource SecretTypeChoice}"/>
+                            <ComboBox ItemsSource="{Binding Workspace.ValueTypes}" SelectedItem="{Binding Workspace.NewValueType}" ItemTemplate="{StaticResource ValueTypeChoice}"/>
                             <CheckBox Content="{loc:Tr Secret.Sensitive}" IsChecked="{Binding Workspace.NewSensitive}"/>
                             <StackPanel Orientation="Horizontal" Spacing="8">
                                 <Button Classes="primary" Content="{loc:Tr Common.Create}" Command="{Binding Workspace.CreateSecretCommand}"/>
                                 <Button Content="{loc:Tr Secret.Duplicate}" Command="{Binding Workspace.DuplicateCommand}"/>
                             </StackPanel>
-                            <TextBlock Text="{loc:Tr Explorer.Select}" Opacity="0.7" IsVisible="{Binding Workspace.SelectedSecret, Converter={x:Static loc:EmptyConverter.Instance}}"/>
+                            <TextBlock Classes="caption" Text="{loc:Tr Explorer.Select}" IsVisible="{Binding Workspace.SelectedSecret, Converter={x:Static loc:EmptyConverter.Instance}}"/>
                             <StackPanel Spacing="6" IsVisible="{Binding Workspace.SelectedSecret, Converter={x:Static loc:NotEmptyConverter.Instance}}">
                                 <TextBlock Text="{Binding Workspace.SelectedSecret.Name}" FontWeight="SemiBold"/>
-                                <TextBlock Text="{Binding Workspace.SelectedSecret.Path}" Opacity="0.7"/>
-                                <TextBlock Text="{Binding Workspace.SelectedSecret.SecretType}"/>
+                                <TextBlock Classes="caption" Text="{Binding Workspace.SelectedSecret.Path}"/>
                                 <TextBlock Text="{Binding Workspace.RevealedValue}" TextWrapping="Wrap"/>
                                 <TextBlock Text="{Binding Workspace.Comparison}" TextWrapping="Wrap"/>
                                 <StackPanel Orientation="Horizontal" Spacing="8">
                                     <Button Content="{loc:Tr Common.Reveal}" Command="{Binding Workspace.RevealCommand}"/>
                                     <Button Content="{loc:Tr Common.Hide}" Command="{Binding Workspace.HideCommand}"/>
                                     <Button Content="{loc:Tr Common.Copy}" Command="{Binding Workspace.CopyCommand}"/>
-                                    <Button Content="{loc:Tr Common.Delete}" Command="{Binding Workspace.DeleteSecretCommand}"/>
+                                    <Button Classes="danger" Content="{loc:Tr Common.Delete}" Command="{Binding Workspace.DeleteSecretCommand}"/>
                                 </StackPanel>
-                                <Button Content="{loc:Tr Secret.ValueChanged}" Command="{Binding Workspace.UpdateValueCommand}" HorizontalAlignment="Left"/>
-                                <Button Content="{loc:Tr Secret.History}" Command="{Binding Workspace.LoadHistoryCommand}" HorizontalAlignment="Left"/>
+                                <TextBox Watermark="{loc:Tr Secret.Replacement}" Text="{Binding Workspace.ReplacementValue}" controls:InputActions.EnterCommand="{Binding Workspace.UpdateValueCommand}"/>
+                                <Button HorizontalAlignment="Left" Content="{loc:Tr Secret.ValueChanged}" Command="{Binding Workspace.UpdateValueCommand}"/>
+                                <Button HorizontalAlignment="Left" Content="{loc:Tr Secret.History}" Command="{Binding Workspace.LoadHistoryCommand}"/>
                                 <ItemsControl ItemsSource="{Binding Workspace.Versions}">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate x:DataType="dto:SecretVersionSummary">
                                             <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,2">
                                                 <TextBlock Text="{Binding VersionNumber}" VerticalAlignment="Center"/>
                                                 <TextBlock Text="{Binding ChangeType}" VerticalAlignment="Center"/>
-                                                <TextBlock Text="{Binding CreatedAtUtc}" VerticalAlignment="Center" Opacity="0.7"/>
                                                 <Button Content="{loc:Tr Common.Restore}" Command="{Binding #Root.DataContext.Workspace.RestoreCommand}" CommandParameter="{Binding VersionNumber}"/>
                                                 <Button Content="{loc:Tr Secret.Compare}" Command="{Binding #Root.DataContext.Workspace.CompareCommand}" CommandParameter="{Binding VersionNumber}"/>
                                             </StackPanel>
@@ -289,16 +139,16 @@
                                 </ItemsControl>
                             </StackPanel>
                             <StackPanel Spacing="8" IsVisible="{Binding Workspace.IsImporting}">
-                                <TextBlock Text="{loc:Tr Import.Title}" FontWeight="SemiBold"/>
+                                <TextBlock Classes="section" Text="{loc:Tr Import.Title}"/>
                                 <CheckBox Content="{loc:Tr Import.Exact}" IsChecked="{Binding Workspace.ExactSync}"/>
-                                <Button Classes="primary" Content="{loc:Tr Import.Apply}" Command="{Binding Workspace.ApplyImportCommand}" HorizontalAlignment="Left"/>
+                                <Button Classes="primary" HorizontalAlignment="Left" Content="{loc:Tr Import.Apply}" Command="{Binding Workspace.ApplyImportCommand}"/>
                                 <ItemsControl ItemsSource="{Binding Workspace.ImportRows}">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate x:DataType="vm:ImportRow">
                                             <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,2">
                                                 <CheckBox IsChecked="{Binding IsSelected}"/>
                                                 <TextBlock Text="{Binding Path}" VerticalAlignment="Center"/>
-                                                <TextBlock Text="{Binding Change}" VerticalAlignment="Center" Opacity="0.7"/>
+                                                <TextBlock Classes="caption" Text="{Binding Change}" VerticalAlignment="Center"/>
                                                 <TextBlock Text="{Binding NewDisplay}" VerticalAlignment="Center"/>
                                             </StackPanel>
                                         </DataTemplate>
@@ -308,123 +158,57 @@
                         </StackPanel>
                     </ScrollViewer>
                 </Grid>
-
-                <DockPanel IsVisible="{Binding Section, Converter={x:Static loc:EqConverter.Instance}, ConverterParameter=Audit}" Margin="{DynamicResource PagePadding}">
-                    <Button DockPanel.Dock="Top" Content="{loc:Tr Common.Refresh}" Command="{Binding LoadAuditCommand}" HorizontalAlignment="Left" Margin="0,0,0,12"/>
-                    <TextBlock DockPanel.Dock="Top" Text="{loc:Tr Audit.Empty}" Opacity="0.7" Margin="0,0,0,8" IsVisible="{Binding !HasAudit}"/>
-                    <ListBox ItemsSource="{Binding AuditEntries}">
-                        <ListBox.ItemTemplate>
-                            <DataTemplate x:DataType="loc:AuditLine">
-                                <TextBlock Margin="0,3"><Run Text="{Binding When}"/><Run Text="  "/><Run Text="{Binding Text}"/></TextBlock>
-                            </DataTemplate>
-                        </ListBox.ItemTemplate>
-                    </ListBox>
-                </DockPanel>
-
-                <ScrollViewer IsVisible="{Binding Section, Converter={x:Static loc:EqConverter.Instance}, ConverterParameter=Settings}" Padding="{DynamicResource PagePadding}">
-                    <StackPanel Spacing="10" MaxWidth="640" HorizontalAlignment="Left">
-                        <TextBlock Text="{loc:Tr Settings.Title}" FontSize="20" FontWeight="SemiBold"/>
-                        <TextBlock Text="{loc:Tr Settings.Language}"/>
-                        <ComboBox ItemsSource="{Binding Languages}" SelectedItem="{Binding Language}" ItemTemplate="{StaticResource LanguageChoice}"/>
-                        <TextBlock Text="{loc:Tr Settings.Theme}"/>
-                        <ComboBox ItemsSource="{Binding Themes}" SelectedItem="{Binding Theme}" ItemTemplate="{StaticResource ThemeChoice}"/>
-                        <TextBlock Text="{loc:Tr Settings.Accent}"/>
-                        <ComboBox ItemsSource="{Binding Accents}" SelectedItem="{Binding Accent}" ItemTemplate="{StaticResource ColorChoice}"/>
-                        <TextBlock Text="{loc:Tr Settings.Font}"/>
-                        <ComboBox ItemsSource="{Binding Fonts}" SelectedItem="{Binding FontSize}" ItemTemplate="{StaticResource FontChoice}"/>
-                        <TextBlock Text="{loc:Tr Settings.Density}"/>
-                        <ComboBox ItemsSource="{Binding Densities}" SelectedItem="{Binding Density}" ItemTemplate="{StaticResource DensityChoice}"/>
-                        <TextBlock Text="{loc:Tr Settings.Startup}"/>
-                        <ComboBox ItemsSource="{Binding Sections}" SelectedItem="{Binding StartupSection}" ItemTemplate="{StaticResource SectionChoice}"/>
-                        <TextBlock Text="{loc:Tr Settings.DateFormat}"/>
-                        <TextBox Text="{Binding DateFormat}"/>
-                        <TextBlock Text="{loc:Tr Settings.TimeFormat}"/>
-                        <TextBox Text="{Binding TimeFormat}"/>
-                        <TextBlock Text="{loc:Tr Settings.AutoLock}"/>
-                        <TextBox Text="{Binding AutoLockMinutes}" Width="120" HorizontalAlignment="Left"/>
-                        <TextBlock Text="{loc:Tr Settings.ClipboardDelay}"/>
-                        <TextBox Text="{Binding ClipboardDelay}" Width="120" HorizontalAlignment="Left"/>
-                        <CheckBox Content="{loc:Tr Settings.StartMinimized}" IsChecked="{Binding StartMinimized}"/>
-                        <CheckBox Content="{loc:Tr Settings.Tray}" IsChecked="{Binding MinimizeToTray}"/>
-                        <CheckBox Content="{loc:Tr Settings.ConfirmDelete}" IsChecked="{Binding ConfirmBeforeDelete}"/>
-                        <CheckBox Content="{loc:Tr Settings.Clipboard}" IsChecked="{Binding ClearClipboard}"/>
-                        <CheckBox Content="{loc:Tr Settings.HideValues}" IsChecked="{Binding HideValues}"/>
-                        <CheckBox Content="{loc:Tr Settings.Animations}" IsChecked="{Binding Animations}"/>
-                        <Button Classes="primary" Content="{loc:Tr Common.Save}" Command="{Binding SaveSettingsCommand}" HorizontalAlignment="Left"/>
-                        <TextBlock Text="{loc:Tr Vault.ChangePassword}" FontWeight="SemiBold" Margin="0,12,0,0"/>
-                        <TextBox Watermark="{loc:Tr Vault.CurrentPassword}" PasswordChar="*" Text="{Binding CurrentPassword}"/>
-                        <TextBox Watermark="{loc:Tr Vault.NewPassword}" PasswordChar="*" Text="{Binding NewPassword}"/>
-                        <Button Content="{loc:Tr Vault.ChangePassword}" Command="{Binding ChangePasswordCommand}" HorizontalAlignment="Left"/>
-                        <TextBlock Text="{loc:Tr Vault.Storage}" FontWeight="SemiBold" Margin="0,12,0,0"/>
-                        <TextBlock Text="{Binding DatabasePath}" TextWrapping="Wrap" Opacity="0.8"/>
-                        <Button Content="{loc:Tr Settings.Backup}" Command="{Binding BackupCommand}" HorizontalAlignment="Left"/>
-                    </StackPanel>
-                </ScrollViewer>
-
-                <StackPanel IsVisible="{Binding Section, Converter={x:Static loc:EqConverter.Instance}, ConverterParameter=About}" Margin="{DynamicResource PagePadding}" Spacing="8" MaxWidth="560">
-                    <TextBlock Text="{loc:Tr About.Title}" FontSize="20" FontWeight="SemiBold"/>
-                    <TextBlock Text="{loc:Tr About.Body}" TextWrapping="Wrap"/>
-                    <TextBlock><Run Text="{loc:Tr About.Version}"/><Run Text=" "/><Run Text="{Binding Version}"/></TextBlock>
-                    <TextBlock Text="{loc:Tr About.License}"/>
-                </StackPanel>
             </Grid>
 
-            <Border Grid.Column="1" Grid.Row="1" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,1,0,0" Padding="16,8">
+            <Border Grid.Column="1" Grid.Row="1" BorderBrush="{DynamicResource SeparatorBrush}" BorderThickness="0,1,0,0" Padding="16,8" Background="{DynamicResource SidebarBackground}">
                 <StackPanel Orientation="Horizontal" Spacing="16">
-                    <TextBlock Text="{loc:Tr Common.Loading}" IsVisible="{Binding IsBusy}"/>
-                    <TextBlock Text="{Binding Error}" Foreground="#B91C1C" TextWrapping="Wrap"/>
-                    <TextBlock Text="{Binding Status}" Opacity="0.75"/>
+                    <TextBlock Classes="caption" Text="{loc:Tr Common.Loading}" IsVisible="{Binding IsBusy}"/>
+                    <TextBlock Text="{Binding Error}" Foreground="{DynamicResource ErrorBrush}" TextWrapping="Wrap"/>
+                    <TextBlock Classes="caption" Text="{Binding Status}"/>
                 </StackPanel>
             </Border>
         </Grid>
 
         <Border IsVisible="{Binding !IsUnlocked}" Background="{DynamicResource WindowBackground}">
-            <Border MaxWidth="360" HorizontalAlignment="Center" VerticalAlignment="Center"
-                    Background="{DynamicResource SurfaceBackground}"
-                    BorderBrush="{DynamicResource LineBrush}"
-                    BorderThickness="1"
-                    CornerRadius="16"
-                    Padding="28"
-                    BoxShadow="0 10 28 0 #1A0F172A">
+            <Border MaxWidth="380" HorizontalAlignment="Center" VerticalAlignment="Center" Classes="panel" Padding="28">
                 <Grid>
-                    <StackPanel Spacing="14" IsVisible="{Binding RecoveryKey, Converter={x:Static loc:EmptyConverter.Instance}}">
-                        <Image Width="56" Height="56" HorizontalAlignment="Center" Source="avares://EnvSecrets.Desktop/Assets/envsecrets.png"/>
-                        <StackPanel Spacing="4">
-                            <TextBlock Text="{loc:Tr Vault.CreateTitle}" FontSize="22" FontWeight="SemiBold" HorizontalAlignment="Center" IsVisible="{Binding IsCreatingVault}"/>
-                            <TextBlock Text="{loc:Tr Vault.UnlockTitle}" FontSize="22" FontWeight="SemiBold" HorizontalAlignment="Center" IsVisible="{Binding !IsCreatingVault}"/>
-                            <TextBlock Text="{loc:Tr Vault.Intro}" TextWrapping="Wrap" TextAlignment="Center" Foreground="{DynamicResource MutedBrush}"/>
-                        </StackPanel>
-                        <StackPanel Spacing="6">
-                            <TextBlock Text="{loc:Tr Vault.Password}" Foreground="{DynamicResource MutedBrush}"/>
-                            <TextBox PasswordChar="*" Text="{Binding Password}"/>
-                        </StackPanel>
+                    <StackPanel Spacing="12" IsVisible="{Binding RecoveryKey, Converter={x:Static loc:EmptyConverter.Instance}}">
+                        <Image Width="48" Height="48" HorizontalAlignment="Center" Source="avares://EnvSecrets.Desktop/Assets/envsecrets.png"/>
+                        <TextBlock Classes="title" HorizontalAlignment="Center" Text="{loc:Tr Vault.CreateTitle}" IsVisible="{Binding IsCreatingVault}"/>
+                        <TextBlock Classes="title" HorizontalAlignment="Center" Text="{loc:Tr Vault.UnlockTitle}" IsVisible="{Binding !IsCreatingVault}"/>
+                        <TextBlock Classes="caption" Text="{loc:Tr Vault.Intro}" TextAlignment="Center"/>
+                        <TextBlock Text="{loc:Tr Vault.Password}"/>
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBox PasswordChar="{Binding PasswordMask}" Text="{Binding Password}"/>
+                            <Button Grid.Column="1" Classes="quiet" Margin="4,0,0,0" Content="{loc:Tr Vault.ShowPassword}" Command="{Binding TogglePasswordCommand}"/>
+                        </Grid>
                         <StackPanel Spacing="6" IsVisible="{Binding IsCreatingVault}">
-                            <TextBlock Text="{loc:Tr Vault.ConfirmPassword}" Foreground="{DynamicResource MutedBrush}"/>
-                            <TextBox PasswordChar="*" Text="{Binding ConfirmPassword}"/>
-                            <Button Classes="primary" Content="{loc:Tr Vault.Create}" Command="{Binding CreateVaultCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="0,8,0,0"/>
+                            <TextBlock Text="{loc:Tr Vault.ConfirmPassword}"/>
+                            <TextBox PasswordChar="{Binding PasswordMask}" Text="{Binding ConfirmPassword}"/>
+                            <Button Classes="primary" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Content="{loc:Tr Vault.Create}" Command="{Binding CreateVaultCommand}" Margin="0,8,0,0"/>
                         </StackPanel>
                         <StackPanel Spacing="8" IsVisible="{Binding !IsCreatingVault}">
-                            <Button Classes="primary" Content="{loc:Tr Vault.Unlock}" Command="{Binding UnlockCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"/>
-                            <Button Content="{loc:Tr Vault.UseRecovery}" Command="{Binding UnlockRecoveryCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"/>
+                            <Button Classes="primary" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Content="{loc:Tr Vault.Unlock}" Command="{Binding UnlockCommand}"/>
+                            <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Content="{loc:Tr Vault.UseRecovery}" Command="{Binding UnlockRecoveryCommand}"/>
                         </StackPanel>
-                        <TextBlock Text="{Binding Error}" Foreground="#B91C1C" TextWrapping="Wrap" TextAlignment="Center"/>
-                        <TextBlock Text="{loc:Tr Common.Loading}" IsVisible="{Binding IsBusy}" HorizontalAlignment="Center" Foreground="{DynamicResource MutedBrush}"/>
+                        <TextBlock Text="{Binding Error}" Foreground="{DynamicResource ErrorBrush}" TextWrapping="Wrap" TextAlignment="Center"/>
+                        <TextBlock Classes="caption" HorizontalAlignment="Center" Text="{loc:Tr Common.Loading}" IsVisible="{Binding IsBusy}"/>
                     </StackPanel>
-                    <StackPanel Spacing="14" IsVisible="{Binding RecoveryKey, Converter={x:Static loc:NotEmptyConverter.Instance}}">
-                        <Image Width="56" Height="56" HorizontalAlignment="Center" Source="avares://EnvSecrets.Desktop/Assets/envsecrets.png"/>
-                        <TextBlock Text="{loc:Tr Vault.RecoveryTitle}" FontSize="22" FontWeight="SemiBold" HorizontalAlignment="Center"/>
-                        <TextBlock Text="{loc:Tr Vault.RecoveryHint}" TextWrapping="Wrap" TextAlignment="Center" Foreground="{DynamicResource MutedBrush}"/>
-                        <Border Padding="12,10" CornerRadius="10" BorderThickness="1" BorderBrush="{DynamicResource LineBrush}" Background="{DynamicResource WindowBackground}">
+                    <StackPanel Spacing="12" IsVisible="{Binding RecoveryKey, Converter={x:Static loc:NotEmptyConverter.Instance}}">
+                        <Image Width="48" Height="48" HorizontalAlignment="Center" Source="avares://EnvSecrets.Desktop/Assets/envsecrets.png"/>
+                        <TextBlock Classes="title" HorizontalAlignment="Center" Text="{loc:Tr Vault.RecoveryTitle}"/>
+                        <TextBlock Classes="caption" Text="{loc:Tr Vault.RecoveryHint}" TextAlignment="Center"/>
+                        <Border Padding="12" CornerRadius="6" BorderThickness="1" BorderBrush="{DynamicResource LineBrush}" Background="{DynamicResource SurfaceSecondaryBrush}">
                             <Grid ColumnDefinitions="*,Auto">
-                                <TextBlock Grid.Column="0" Text="{Binding RecoveryKey}" FontFamily="Consolas" TextWrapping="Wrap" VerticalAlignment="Center"/>
-                                <Button Grid.Column="1" Classes="nav" Padding="8" Margin="8,0,0,0" Command="{Binding CopyRecoveryCommand}" ToolTip.Tip="{loc:Tr Vault.CopyKey}">
+                                <TextBlock Text="{Binding RecoveryKey}" FontFamily="Consolas" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                                <Button Grid.Column="1" Classes="quiet" Command="{Binding CopyRecoveryCommand}" ToolTip.Tip="{loc:Tr Vault.CopyKey}">
                                     <controls:IconPresenter IconKey="copy"/>
                                 </Button>
                             </Grid>
                         </Border>
-                        <Button Content="{loc:Tr Vault.SaveFile}" Command="{Binding SaveRecoveryCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"/>
-                        <TextBlock Text="{Binding Status}" TextAlignment="Center" Foreground="{DynamicResource MutedBrush}"/>
-                        <Button Classes="primary" Content="{loc:Tr Vault.RecoverySaved}" Command="{Binding AcknowledgeRecoveryCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"/>
+                        <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Content="{loc:Tr Vault.SaveFile}" Command="{Binding SaveRecoveryCommand}"/>
+                        <TextBlock Classes="caption" Text="{Binding Status}" TextAlignment="Center"/>
+                        <Button Classes="primary" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Content="{loc:Tr Vault.RecoverySaved}" Command="{Binding AcknowledgeRecoveryCommand}"/>
                     </StackPanel>
                 </Grid>
             </Border>

@@ -1,0 +1,91 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:EnvSecrets.Desktop.ViewModels"
+             xmlns:loc="using:EnvSecrets.Desktop.Localization"
+             xmlns:controls="using:EnvSecrets.Desktop.Controls"
+             x:Class="EnvSecrets.Desktop.Views.Pages.SettingsPageView"
+             x:DataType="vm:MainWindowViewModel">
+    <ScrollViewer Padding="{DynamicResource PagePadding}">
+        <StackPanel Spacing="16" MaxWidth="980">
+            <StackPanel Spacing="2">
+                <TextBlock Classes="title" Text="{loc:Tr Settings.Title}"/>
+                <TextBlock Classes="caption" Text="{loc:Tr Settings.Subtitle}"/>
+            </StackPanel>
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="20">
+                <StackPanel Spacing="16">
+                    <Border Classes="panel">
+                        <StackPanel Spacing="8">
+                            <TextBlock Classes="section" Text="{loc:Tr Settings.Appearance}"/>
+                            <TextBlock Classes="caption" Text="{loc:Tr Settings.AppearanceHelp}"/>
+                            <TextBlock Text="{loc:Tr Settings.Language}"/>
+                            <ComboBox ItemsSource="{Binding Languages}" SelectedItem="{Binding Language}" ItemTemplate="{StaticResource LanguageChoice}"/>
+                            <TextBlock Text="{loc:Tr Settings.Theme}"/>
+                            <ComboBox ItemsSource="{Binding Themes}" SelectedItem="{Binding Theme}" ItemTemplate="{StaticResource ThemeChoice}"/>
+                            <TextBlock Text="{loc:Tr Settings.Accent}"/>
+                            <ComboBox ItemsSource="{Binding Accents}" SelectedItem="{Binding Accent}" ItemTemplate="{StaticResource ColorChoice}"/>
+                            <TextBlock Text="{loc:Tr Settings.Font}"/>
+                            <ComboBox ItemsSource="{Binding Fonts}" SelectedItem="{Binding FontSize}" ItemTemplate="{StaticResource FontChoice}"/>
+                            <TextBlock Text="{loc:Tr Settings.Density}"/>
+                            <ComboBox ItemsSource="{Binding Densities}" SelectedItem="{Binding Density}" ItemTemplate="{StaticResource DensityChoice}"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="panel">
+                        <StackPanel Spacing="8">
+                            <TextBlock Classes="section" Text="{loc:Tr Settings.Behavior}"/>
+                            <TextBlock Classes="caption" Text="{loc:Tr Settings.BehaviorHelp}"/>
+                            <TextBlock Text="{loc:Tr Settings.Startup}"/>
+                            <ComboBox ItemsSource="{Binding Sections}" SelectedItem="{Binding StartupSection}" ItemTemplate="{StaticResource SectionChoice}"/>
+                            <TextBlock Text="{loc:Tr Settings.DateFormat}"/>
+                            <ComboBox ItemsSource="{Binding DateFormats}" SelectedItem="{Binding DateFormat}"/>
+                            <TextBlock Text="{loc:Tr Settings.TimeFormat}"/>
+                            <ComboBox ItemsSource="{Binding TimeFormats}" SelectedItem="{Binding TimeFormat}"/>
+                            <CheckBox Content="{loc:Tr Settings.StartMinimized}" IsChecked="{Binding StartMinimized}"/>
+                            <CheckBox Content="{loc:Tr Settings.Tray}" IsChecked="{Binding MinimizeToTray}"/>
+                            <CheckBox Content="{loc:Tr Settings.Animations}" IsChecked="{Binding Animations}"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Spacing="16">
+                    <Border Classes="panel">
+                        <StackPanel Spacing="8">
+                            <TextBlock Classes="section" Text="{loc:Tr Settings.Security}"/>
+                            <TextBlock Classes="caption" Text="{loc:Tr Settings.SecurityHelp}"/>
+                            <TextBlock Text="{loc:Tr Settings.AutoLock}"/>
+                            <TextBox Width="120" HorizontalAlignment="Left" Text="{Binding AutoLockMinutes}" controls:InputActions.EnterCommand="{Binding SaveSettingsCommand}"/>
+                            <TextBlock Text="{loc:Tr Settings.ClipboardDelay}"/>
+                            <TextBox Width="120" HorizontalAlignment="Left" Text="{Binding ClipboardDelay}" controls:InputActions.EnterCommand="{Binding SaveSettingsCommand}"/>
+                            <CheckBox Content="{loc:Tr Settings.ConfirmDelete}" IsChecked="{Binding ConfirmBeforeDelete}"/>
+                            <CheckBox Content="{loc:Tr Settings.Clipboard}" IsChecked="{Binding ClearClipboard}"/>
+                            <CheckBox Content="{loc:Tr Settings.HideValues}" IsChecked="{Binding HideValues}"/>
+                            <Button Classes="primary" HorizontalAlignment="Left" Content="{loc:Tr Common.Save}" Command="{Binding SaveSettingsCommand}"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="panel">
+                        <StackPanel Spacing="8">
+                            <TextBlock Classes="section" Text="{loc:Tr Vault.ChangePassword}"/>
+                            <TextBlock Classes="caption" Text="{loc:Tr Settings.PasswordHelp}"/>
+                            <TextBox Watermark="{loc:Tr Vault.CurrentPassword}" PasswordChar="{Binding PasswordMask}" Text="{Binding CurrentPassword}" controls:InputActions.EnterCommand="{Binding ChangePasswordCommand}"/>
+                            <TextBox Watermark="{loc:Tr Vault.NewPassword}" PasswordChar="{Binding PasswordMask}" Text="{Binding NewPassword}" controls:InputActions.EnterCommand="{Binding ChangePasswordCommand}"/>
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Button Content="{loc:Tr Vault.ShowPassword}" Command="{Binding TogglePasswordCommand}"/>
+                                <Button Content="{loc:Tr Vault.ChangePassword}" Command="{Binding ChangePasswordCommand}"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="panel">
+                        <StackPanel Spacing="8">
+                            <TextBlock Classes="section" Text="{loc:Tr Settings.GroupStorage}"/>
+                            <TextBlock Classes="caption" Text="{loc:Tr Settings.StorageHelp}"/>
+                            <TextBlock Text="{Binding DatabasePath}" TextWrapping="Wrap"/>
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Button Content="{loc:Tr Settings.OpenFolder}" Command="{Binding OpenDatabaseFolderCommand}"/>
+                                <Button Content="{loc:Tr Settings.Backup}" Command="{Binding BackupCommand}"/>
+                            </StackPanel>
+                            <TextBlock Classes="caption" Text="{loc:Tr Settings.RestoreLater}"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

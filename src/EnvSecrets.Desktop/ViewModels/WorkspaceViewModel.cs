@@ -122,6 +122,26 @@ public partial class WorkspaceViewModel : DesktopViewModel
     [ObservableProperty]
     private bool newSensitive = true;
 
+    /// <summary>Replacement value for the selected secret. Kept apart from the create box so an empty create field cannot wipe a secret.</summary>
+    [ObservableProperty]
+    private string replacementValue = string.Empty;
+
+    /// <summary>Search hit chosen in the result list.</summary>
+    [ObservableProperty]
+    private SecretSummary? selectedSearch;
+
+    /// <summary>Whether the tree has nodes.</summary>
+    [ObservableProperty]
+    private bool hasRoots;
+
+    /// <summary>Whether the selected environment has no configuration yet.</summary>
+    [ObservableProperty]
+    private bool showEmptyExplorer;
+
+    /// <summary>Whether the last search returned rows.</summary>
+    [ObservableProperty]
+    private bool hasSearchResults;
+
     private string? _importText;
     private bool _importIsDotEnv;
     private bool _suppressEnvironmentReload;
@@ -169,6 +189,8 @@ public partial class WorkspaceViewModel : DesktopViewModel
         if (SelectedEnvironment is null)
         {
             Roots.Clear();
+            HasRoots = false;
+            ShowEmptyExplorer = false;
             return;
         }
 
@@ -180,6 +202,9 @@ public partial class WorkspaceViewModel : DesktopViewModel
             {
                 Roots.Add(node);
             }
+
+            HasRoots = Roots.Count > 0;
+            ShowEmptyExplorer = !HasRoots;
         });
     }
 
@@ -195,7 +220,30 @@ public partial class WorkspaceViewModel : DesktopViewModel
             {
                 SearchResults.Add(row);
             }
+
+            HasSearchResults = SearchResults.Count > 0;
         });
+    }
+
+    /// <summary>Selects the tree node that matches the chosen search hit.</summary>
+    [RelayCommand]
+    private void OpenSearch()
+    {
+        if (SelectedSearch is null)
+        {
+            Error = Loc.Current.Translate("Common.SelectFirst");
+            return;
+        }
+
+        var node = FindNode(Roots, SelectedSearch.Path);
+        if (node is null)
+        {
+            Error = Loc.Current.Translate("Secret.NotFound");
+            return;
+        }
+
+        SelectedNode = node;
+        Error = null;
     }
 
     /// <summary>Creates a root secret.</summary>
@@ -204,6 +252,13 @@ public partial class WorkspaceViewModel : DesktopViewModel
     {
         if (SelectedEnvironment is null)
         {
+            Error = Loc.Current.Translate("Environment.SelectFirst");
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(NewName))
+        {
+            Error = Loc.Current.Translate("Secret.Name.Required");
             return;
         }
 
@@ -222,6 +277,7 @@ public partial class WorkspaceViewModel : DesktopViewModel
     {
         if (SelectedSecret is null)
         {
+            Error = Loc.Current.Translate("Explorer.Select");
             return;
         }
 
@@ -229,6 +285,18 @@ public partial class WorkspaceViewModel : DesktopViewModel
         {
             RevealedValue = await _secrets.RevealAsync(SelectedSecret.Id, CancellationToken.None) ?? "null";
         });
+    }
+
+    /// <summary>Reveals the selected tree node when it is a secret. Folders only expand.</summary>
+    [RelayCommand]
+    private async Task RevealSelectedAsync()
+    {
+        if (SelectedNode?.SecretId is null)
+        {
+            return;
+        }
+
+        await RevealAsync();
     }
 
     /// <summary>Hides the revealed value.</summary>
@@ -241,6 +309,7 @@ public partial class WorkspaceViewModel : DesktopViewModel
     {
         if (SelectedSecret is null)
         {
+            Error = Loc.Current.Translate("Explorer.Select");
             return;
         }
 
@@ -258,11 +327,12 @@ public partial class WorkspaceViewModel : DesktopViewModel
     {
         if (SelectedSecret is null)
         {
+            Error = Loc.Current.Translate("Explorer.Select");
             return;
         }
 
         var preferences = await _preferences.GetAsync(CancellationToken.None);
-        if (preferences.ConfirmBeforeDelete && !await Interaction.ConfirmAsync(Loc.Current.Translate("Secret.DeleteConfirm")))
+        if (preferences.ConfirmBeforeDelete && !await Interaction.ConfirmAsync(Loc.Current.Translate("Secret.DeleteConfirm"), true))
         {
             return;
         }
@@ -282,14 +352,22 @@ public partial class WorkspaceViewModel : DesktopViewModel
     {
         if (SelectedSecret is null)
         {
+            Error = Loc.Current.Translate("Explorer.Select");
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(ReplacementValue))
+        {
+            Error = Loc.Current.Translate("Secret.Value.Required");
             return;
         }
 
         var secret = SelectedSecret;
+        var replacement = ReplacementValue;
         await RunAsync(async () =>
         {
-            await _secrets.UpdateAsync(secret.Id, secret.Name, secret.Description, secret.SecretType, secret.IsSensitive, NewValue, true, CancellationToken.None);
-            NewValue = string.Empty;
+            await _secrets.UpdateAsync(secret.Id, secret.Name, secret.Description, secret.SecretType, secret.IsSensitive, replacement, true, CancellationToken.None);
+            ReplacementValue = string.Empty;
             RevealedValue = null;
             await LoadTreeAsync();
         });
@@ -299,8 +377,15 @@ public partial class WorkspaceViewModel : DesktopViewModel
     [RelayCommand]
     private async Task DuplicateAsync()
     {
-        if (SelectedSecret is null || string.IsNullOrWhiteSpace(NewName))
+        if (SelectedSecret is null)
         {
+            Error = Loc.Current.Translate("Explorer.Select");
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(NewName))
+        {
+            Error = Loc.Current.Translate("Secret.Name.Required");
             return;
         }
 
@@ -342,6 +427,7 @@ public partial class WorkspaceViewModel : DesktopViewModel
     {
         if (SelectedSecret is null)
         {
+            Error = Loc.Current.Translate("Explorer.Select");
             return;
         }
 
@@ -365,7 +451,7 @@ public partial class WorkspaceViewModel : DesktopViewModel
             return;
         }
 
-        if (!await Interaction.ConfirmAsync(Loc.Current.Translate("Common.Restore")))
+        if (!await Interaction.ConfirmAsync(Loc.Current.Translate("Secret.RestoreConfirm")))
         {
             return;
         }
@@ -444,6 +530,7 @@ public partial class WorkspaceViewModel : DesktopViewModel
     {
         if (SelectedEnvironment is null)
         {
+            Error = Loc.Current.Translate("Environment.SelectFirst");
             return;
         }
 
@@ -474,6 +561,7 @@ public partial class WorkspaceViewModel : DesktopViewModel
     {
         if (SelectedEnvironment is null)
         {
+            Error = Loc.Current.Translate("Environment.SelectFirst");
             return;
         }
 
@@ -502,6 +590,25 @@ public partial class WorkspaceViewModel : DesktopViewModel
         }
 
         await RunAsync(async () => SelectedSecret = await _secrets.GetAsync(id, CancellationToken.None));
+    }
+
+    private static ConfigurationTreeNode? FindNode(IEnumerable<ConfigurationTreeNode> nodes, string path)
+    {
+        foreach (var node in nodes)
+        {
+            if (string.Equals(node.Path, path, StringComparison.Ordinal))
+            {
+                return node;
+            }
+
+            var child = FindNode(node.Children, path);
+            if (child is not null)
+            {
+                return child;
+            }
+        }
+
+        return null;
     }
 
     private static string ToJson(string dotenv)

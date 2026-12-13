@@ -35,6 +35,9 @@
   <data name="Common.ConfirmTitle" xml:space="preserve"><value>Confirm</value></data>
   <data name="Common.Close" xml:space="preserve"><value>Close</value></data>
   <data name="Common.Exit" xml:space="preserve"><value>Exit</value></data>
+  <data name="Common.Accept" xml:space="preserve"><value>OK</value></data>
+  <data name="Common.SelectFirst" xml:space="preserve"><value>Select an item first.</value></data>
+  <data name="Common.OpenHint" xml:space="preserve"><value>Double-click or Enter opens the selected item.</value></data>
   <data name="Vault.UseRecovery" xml:space="preserve"><value>Unlock with recovery key</value></data>
   <data name="Secret.Compare" xml:space="preserve"><value>Compare</value></data>
   <data name="Secret.Equal" xml:space="preserve"><value>The versions match.</value></data>
@@ -142,6 +145,13 @@
   <data name="Audit.dotenv.exported" xml:space="preserve"><value>.env exported with values</value></data>
   <data name="Audit.dotenv.template" xml:space="preserve"><value>Sanitized .env exported</value></data>
   <data name="Audit.preferences.updated" xml:space="preserve"><value>Preferences saved</value></data>
+  <data name="Audit.secret.created" xml:space="preserve"><value>Secret created</value></data>
+  <data name="Audit.secret.updated" xml:space="preserve"><value>Secret updated</value></data>
+  <data name="Audit.secret.viewed" xml:space="preserve"><value>Secret revealed</value></data>
+  <data name="Audit.secret.copied" xml:space="preserve"><value>Secret copied</value></data>
+  <data name="Audit.secret.deleted" xml:space="preserve"><value>Secret deleted</value></data>
+  <data name="Audit.secret.restored" xml:space="preserve"><value>Secret restored</value></data>
+  <data name="Audit.secret.duplicated" xml:space="preserve"><value>Secret duplicated</value></data>
   <data name="Audit.When" xml:space="preserve"><value>When</value></data>
   <data name="Audit.Action" xml:space="preserve"><value>Action</value></data>
   <data name="Settings.Title" xml:space="preserve"><value>Settings</value></data>
@@ -241,4 +251,57 @@
   <data name="Section.audit" xml:space="preserve"><value>Audit</value></data>
   <data name="Section.settings" xml:space="preserve"><value>Settings</value></data>
   <data name="Section.about" xml:space="preserve"><value>About</value></data>
+  <data name="Secret.Replacement" xml:space="preserve"><value>New value</value></data>
+  <data name="Secret.Value.Required" xml:space="preserve"><value>Type the new value before saving it.</value></data>
+  <data name="Secret.RestoreConfirm" xml:space="preserve"><value>Restore this version? The current value stays in the history.</value></data>
+  <data name="Settings.Appearance" xml:space="preserve"><value>Appearance</value></data>
+  <data name="Settings.AppearanceHelp" xml:space="preserve"><value>Language, theme, color, and size. Light and dark themes stay intact.</value></data>
+  <data name="Settings.Behavior" xml:space="preserve"><value>Behavior</value></data>
+  <data name="Settings.BehaviorHelp" xml:space="preserve"><value>Startup section, notification area, and animations.</value></data>
+  <data name="Settings.Security" xml:space="preserve"><value>Security</value></data>
+  <data name="Settings.SecurityHelp" xml:space="preserve"><value>Auto-lock, confirmations, and the clipboard.</value></data>
+  <data name="Settings.GroupStorage" xml:space="preserve"><value>Storage</value></data>
+  <data name="Settings.StorageHelp" xml:space="preserve"><value>The vault stays on this computer. Each backup is a new file.</value></data>
+  <data name="Settings.PasswordHelp" xml:space="preserve"><value>Change the master password. The recovery key stays the same.</value></data>
+  <data name="Help.Shortcuts" xml:space="preserve"><value>Shortcuts: Ctrl+F searches, Ctrl+N creates a project, Ctrl+S saves, Esc cancels editing, and Delete removes the selection.</value></data>
+  <data name="SecretType.Generic" xml:space="preserve"><value>General</value></data>
+  <data name="SecretType.ApiKey" xml:space="preserve"><value>API key</value></data>
+  <data name="SecretType.Password" xml:space="preserve"><value>Password</value></data>
+  <data name="SecretType.AccessToken" xml:space="preserve"><value>Access token</value></data>
+  <data name="SecretType.RefreshToken" xml:space="preserve"><value>Refresh token</value></data>
+  <data name="SecretType.ConnectionString" xml:space="preserve"><value>Connection string</value></data>
+  <data name="SecretType.Certificate" xml:space="preserve"><value>Certificate</value></data>
+  <data name="SecretType.PrivateKey" xml:space="preserve"><value>Private key</value></data>
+  <data name="SecretType.SshKey" xml:space="preserve"><value>SSH key</value></data>
+  <data name="SecretType.Other" xml:space="preserve"><value>Other</value></data>
+  <data name="ValueType.String" xml:space="preserve"><value>Text</value></data>
+  <data name="ValueType.Number" xml:space="preserve"><value>Number</value></data>
+  <data name="ValueType.Boolean" xml:space="preserve"><value>Boolean</value></data>
+  <data name="ValueType.Null" xml:space="preserve"><value>Null</value></data>
+  <data name="Project.Subtitle" xml:space="preserve"><value>Manage the configuration of your applications.</value></data>
+  <data name="Project.FavoritesSubtitle" xml:space="preserve"><value>Projects marked as favorites.</value></data>
+  <data name="Project.RecentSubtitle" xml:space="preserve"><value>Projects ordered by the latest change.</value></data>
+  <data name="Dashboard.FirstTitle" xml:space="preserve"><value>Start here</value></data>
+  <data name="Dashboard.FirstBody" xml:space="preserve"><value>Create a project, add an environment, then load its values.</value></data>
+  <data name="Dashboard.CreateFirst" xml:space="preserve"><value>Create project</value></data>
+  <data name="Sort.name" xml:space="preserve"><value>Sort by name</value></data>
+  <data name="Sort.updated" xml:space="preserve"><value>Sort by date</value></data>
+  <data name="Audit.Subtitle" xml:space="preserve"><value>Read-only log. Secret values are never included.</value></data>
+  <data name="Audit.Kind.all" xml:space="preserve"><value>All events</value></data>
+  <data name="Audit.Kind.access" xml:space="preserve"><value>Access</value></data>
+  <data name="Audit.Kind.create" xml:space="preserve"><value>Created</value></data>
+  <data name="Audit.Kind.edit" xml:space="preserve"><value>Edited</value></data>
+  <data name="Audit.Kind.delete" xml:space="preserve"><value>Deleted</value></data>
+  <data name="Audit.Kind.security" xml:space="preserve"><value>Security</value></data>
+  <data name="Audit.Period.all" xml:space="preserve"><value>All time</value></data>
+  <data name="Audit.Period.7" xml:space="preserve"><value>Last 7 days</value></data>
+  <data name="Audit.Period.30" xml:space="preserve"><value>Last 30 days</value></data>
+  <data name="Settings.Subtitle" xml:space="preserve"><value>Appearance, behavior, and security for this vault.</value></data>
+  <data name="Settings.OpenFolder" xml:space="preserve"><value>Open folder</value></data>
+  <data name="Settings.RestoreLater" xml:space="preserve"><value>Restoring a backup replaces the vault and is not available here.</value></data>
+  <data name="Vault.ShowPassword" xml:space="preserve"><value>Show</value></data>
+  <data name="About.Repository" xml:space="preserve"><value>Repository</value></data>
+  <data name="About.Encryption" xml:space="preserve"><value>Secrets are encrypted on this computer with AES-256-GCM. The database file itself is not fully encrypted: names and paths can be read if the file is copied.</value></data>
+  <data name="About.Platform" xml:space="preserve"><value>The published build is for Windows.</value></data>
+  <data name="Environment.Archived" xml:space="preserve"><value>Archived</value></data>
 </root>

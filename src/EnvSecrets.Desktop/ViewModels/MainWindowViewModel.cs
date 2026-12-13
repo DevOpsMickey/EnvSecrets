@@ -16,10 +16,11 @@ namespace EnvSecrets.Desktop.ViewModels;
 public partial class NavigationItem : ObservableObject
 {
     /// <summary>Creates a destination.</summary>
-    public NavigationItem(string key, string iconKey)
+    public NavigationItem(string key, string iconKey, string colorKey)
     {
         Key = key;
         IconKey = iconKey;
+        ColorKey = colorKey;
         Title = Loc.Current.Translate("Nav." + key);
     }
 
@@ -28,6 +29,13 @@ public partial class NavigationItem : ObservableObject
 
     /// <summary>Icon catalog key.</summary>
     public string IconKey { get; }
+
+    /// <summary>Tile color.</summary>
+    public string ColorKey { get; }
+
+    /// <summary>Whether this destination is the current section.</summary>
+    [ObservableProperty]
+    private bool isSelected;
 
     /// <summary>Localized title.</summary>
     [ObservableProperty]
@@ -78,15 +86,16 @@ public partial class MainWindowViewModel : DesktopViewModel
         Workspace = workspace;
         Navigation =
         [
-            new("Dashboard", "layers"),
-            new("Projects", "folder"),
-            new("Favorites", "star"),
-            new("Recent", "clock"),
-            new("Environments", "server"),
-            new("Audit", "shield"),
-            new("Settings", "settings"),
-            new("About", "globe")
+            new("Dashboard", "layers", "blue"),
+            new("Projects", "folder", "teal"),
+            new("Favorites", "star", "amber"),
+            new("Recent", "clock", "slate"),
+            new("Environments", "server", "green"),
+            new("Audit", "shield", "red"),
+            new("Settings", "settings", "slate"),
+            new("About", "globe", "blue")
         ];
+        Navigation[0].IsSelected = true;
         Activity = [];
         AuditEntries = [];
         FavoritesPreview = [];
@@ -192,6 +201,20 @@ public partial class MainWindowViewModel : DesktopViewModel
     [ObservableProperty]
     private bool hasAudit;
 
+    /// <summary>Filters the audit sentences already loaded.</summary>
+    [ObservableProperty]
+    private string auditSearch = string.Empty;
+
+    /// <summary>Action group filter.</summary>
+    [ObservableProperty]
+    private string auditKind = "all";
+
+    /// <summary>Period filter.</summary>
+    [ObservableProperty]
+    private string auditPeriod = "all";
+
+    private readonly List<AuditLine> _auditSource = [];
+
     /// <summary>Dashboard counts.</summary>
     [ObservableProperty]
     private int projectCount;
@@ -203,6 +226,29 @@ public partial class MainWindowViewModel : DesktopViewModel
     /// <summary>Secret count.</summary>
     [ObservableProperty]
     private int secretCount;
+
+    /// <summary>Favorite project count.</summary>
+    [ObservableProperty]
+    private int favoriteCount;
+
+    /// <summary>When true, password boxes show their characters.</summary>
+    [ObservableProperty]
+    private bool showPassword;
+
+    /// <summary>Mask for the vault password fields.</summary>
+    public char PasswordMask => ShowPassword ? '\0' : '*';
+
+    /// <summary>Known date formats. The saved value is kept even if it is custom.</summary>
+    public ObservableCollection<string> DateFormats { get; } = ["yyyy-MM-dd", "dd/MM/yyyy", "d MMM yyyy"];
+
+    /// <summary>Known time formats.</summary>
+    public ObservableCollection<string> TimeFormats { get; } = ["HH:mm", "h:mm tt"];
+
+    /// <summary>Audit kind filters.</summary>
+    public string[] AuditKinds { get; } = ["all", "access", "create", "edit", "delete", "security"];
+
+    /// <summary>Audit period filters, in days. all means no limit.</summary>
+    public string[] AuditPeriods { get; } = ["all", "7", "30"];
 
     /// <summary>Settings fields.</summary>
     [ObservableProperty] private string language = "es-MX";
@@ -369,6 +415,29 @@ public partial class MainWindowViewModel : DesktopViewModel
         await Workspace.OpenAsync(projectId);
     }
 
+    /// <summary>Opens a project and selects one of its environments.</summary>
+    public async Task OpenEnvironmentAsync(Guid projectId, Guid environmentId)
+    {
+        await OpenProjectAsync(projectId);
+        var match = Workspace.Environments.FirstOrDefault(item => item.Id == environmentId);
+        if (match is not null && !ReferenceEquals(match, Workspace.SelectedEnvironment))
+        {
+            Workspace.SelectedEnvironment = match;
+        }
+    }
+
+    /// <summary>Opens a favorite from the overview.</summary>
+    [RelayCommand]
+    private Task OpenFavoriteAsync(ProjectSummary project) => OpenProjectAsync(project.Id);
+
+    partial void OnSectionChanged(string value)
+    {
+        foreach (var item in Navigation)
+        {
+            item.IsSelected = item.Key == value;
+        }
+    }
+
     /// <summary>Loads the dashboard.</summary>
     [RelayCommand]
     public async Task LoadDashboardAsync()
@@ -394,6 +463,8 @@ public partial class MainWindowViewModel : DesktopViewModel
             {
                 FavoritesPreview.Add(project);
             }
+
+            FavoriteCount = dashboard.Favorites.Count;
         });
     }
 
@@ -403,15 +474,108 @@ public partial class MainWindowViewModel : DesktopViewModel
     {
         await RunAsync(async () =>
         {
+            await Projects.LoadAsync();
+            var names = Projects.Items.ToDictionary(project => project.Id, project => project.Name);
             var rows = await _insights.ListAuditAsync(200, CancellationToken.None);
-            AuditEntries.Clear();
+            _auditSource.Clear();
             foreach (var row in rows)
             {
                 var line = AuditText.Format(row);
-                AuditEntries.Add(new AuditLine { When = line.When, Text = line.Text });
+                _auditSource.Add(new AuditLine
+                {
+                    When = line.When,
+                    Text = line.Text,
+                    OccurredAtUtc = row.OccurredAtUtc,
+                    Kind = AuditText.KindOf(row.Action),
+                    Project = row.ProjectId is Guid id && names.TryGetValue(id, out var name) ? name : "—"
+                });
             }
 
-            HasAudit = AuditEntries.Count > 0;
+            ApplyAuditFilter();
+        });
+    }
+
+    partial void OnAuditSearchChanged(string value) => ApplyAuditFilter();
+
+    partial void OnAuditKindChanged(string value) => ApplyAuditFilter();
+
+    partial void OnAuditPeriodChanged(string value) => ApplyAuditFilter();
+
+    partial void OnShowPasswordChanged(bool value) => OnPropertyChanged(nameof(PasswordMask));
+
+    private void ApplyAuditFilter()
+    {
+        var cutoff = AuditPeriod switch
+        {
+            "7" => DateTime.UtcNow.AddDays(-7),
+            "30" => DateTime.UtcNow.AddDays(-30),
+            _ => DateTime.MinValue
+        };
+        AuditEntries.Clear();
+        foreach (var line in _auditSource)
+        {
+            if (AuditKind != "all" && line.Kind != AuditKind)
+            {
+                continue;
+            }
+
+            if (line.OccurredAtUtc < cutoff)
+            {
+                continue;
+            }
+
+            if (!string.IsNullOrWhiteSpace(AuditSearch)
+                && !line.Text.Contains(AuditSearch, StringComparison.OrdinalIgnoreCase)
+                && !line.When.Contains(AuditSearch, StringComparison.OrdinalIgnoreCase)
+                && !line.Project.Contains(AuditSearch, StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            AuditEntries.Add(line);
+        }
+
+        HasAudit = AuditEntries.Count > 0;
+    }
+
+    /// <summary>Opens Projects and the create form.</summary>
+    [RelayCommand]
+    private async Task StartProjectAsync()
+    {
+        await NavigateAsync("Projects");
+        Projects.BeginCreateCommand.Execute(null);
+    }
+
+    /// <summary>Shows or hides password characters.</summary>
+    [RelayCommand]
+    private void TogglePassword() => ShowPassword = !ShowPassword;
+
+    /// <summary>Opens the public repository.</summary>
+    [RelayCommand]
+    private void OpenRepository()
+    {
+        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+        {
+            FileName = "https://github.com/DevOpsMickey/EnvSecrets",
+            UseShellExecute = true
+        });
+    }
+
+    /// <summary>Opens the folder that holds the vault database.</summary>
+    [RelayCommand]
+    private void OpenDatabaseFolder()
+    {
+        var folder = Path.GetDirectoryName(DatabasePath);
+        if (string.IsNullOrWhiteSpace(folder))
+        {
+            return;
+        }
+
+        Directory.CreateDirectory(folder);
+        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+        {
+            FileName = folder,
+            UseShellExecute = true
         });
     }
 
@@ -457,11 +621,11 @@ public partial class MainWindowViewModel : DesktopViewModel
     {
         var current = CurrentPassword;
         var next = NewPassword;
-        CurrentPassword = string.Empty;
-        NewPassword = string.Empty;
         await RunAsync(async () =>
         {
             await _vault.ChangePasswordAsync(current, next, CancellationToken.None);
+            CurrentPassword = string.Empty;
+            NewPassword = string.Empty;
             Status = Loc.Current.Translate("Status.Saved");
         });
     }
@@ -537,5 +701,14 @@ public partial class MainWindowViewModel : DesktopViewModel
         StartupSection = preferences.StartupSection;
         DateFormat = preferences.DateFormat;
         TimeFormat = preferences.TimeFormat;
+        if (!DateFormats.Contains(DateFormat))
+        {
+            DateFormats.Insert(0, DateFormat);
+        }
+
+        if (!TimeFormats.Contains(TimeFormat))
+        {
+            TimeFormats.Insert(0, TimeFormat);
+        }
     }
 }

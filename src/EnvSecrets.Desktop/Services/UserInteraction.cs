@@ -12,8 +12,8 @@ public interface IUserInteraction
     /// <summary>Owner window used by dialogs.</summary>
     Window? Owner { get; set; }
 
-    /// <summary>Asks the user to confirm a destructive action.</summary>
-    Task<bool> ConfirmAsync(string message);
+    /// <summary>Asks the user to confirm. Destructive prompts use the delete label.</summary>
+    Task<bool> ConfirmAsync(string message, bool destructive = false);
 
     /// <summary>Shows a message.</summary>
     Task AlertAsync(string message);
@@ -52,7 +52,7 @@ public sealed class UserInteraction : IUserInteraction
     public event Action<string>? Notified;
 
     /// <inheritdoc />
-    public async Task<bool> ConfirmAsync(string message)
+    public async Task<bool> ConfirmAsync(string message, bool destructive = false)
     {
         if (Owner is null)
         {
@@ -61,7 +61,12 @@ public sealed class UserInteraction : IUserInteraction
 
         var accepted = false;
         var window = CreateWindow(_localization.Translate("Common.ConfirmTitle"), message);
-        var yes = new Button { Content = _localization.Translate("Common.Delete"), MinWidth = 88, IsDefault = true };
+        var yes = new Button
+        {
+            Content = _localization.Translate(destructive ? "Common.Delete" : "Common.Accept"),
+            MinWidth = 88,
+            IsDefault = true
+        };
         var no = new Button { Content = _localization.Translate("Common.Cancel"), MinWidth = 88, IsCancel = true, Margin = new Avalonia.Thickness(8, 0, 0, 0) };
         yes.Click += (_, _) =>
         {
@@ -69,6 +74,7 @@ public sealed class UserInteraction : IUserInteraction
             window.Close();
         };
         no.Click += (_, _) => window.Close();
+        window.Opened += (_, _) => yes.Focus();
         ((StackPanel)window.Content!).Children.Add(Buttons(yes, no));
         await window.ShowDialog(Owner);
         return accepted;

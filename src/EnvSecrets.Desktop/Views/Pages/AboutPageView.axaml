@@ -1,0 +1,20 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:EnvSecrets.Desktop.ViewModels"
+             xmlns:loc="using:EnvSecrets.Desktop.Localization"
+             x:Class="EnvSecrets.Desktop.Views.Pages.AboutPageView"
+             x:DataType="vm:MainWindowViewModel">
+    <ScrollViewer Padding="{DynamicResource PagePadding}">
+        <StackPanel Spacing="12" MaxWidth="560" HorizontalAlignment="Left">
+            <Image Width="48" Height="48" HorizontalAlignment="Left" Source="avares://EnvSecrets.Desktop/Assets/envsecrets.png"/>
+            <TextBlock Classes="title" Text="{loc:Tr About.Title}"/>
+            <TextBlock><Run Text="{loc:Tr About.Version}"/><Run Text=" "/><Run Text="{Binding Version}"/></TextBlock>
+            <TextBlock Text="{loc:Tr About.Body}" TextWrapping="Wrap"/>
+            <TextBlock Classes="caption" Text="{loc:Tr About.Encryption}"/>
+            <TextBlock Classes="caption" Text="{loc:Tr About.Platform}"/>
+            <TextBlock Text="{loc:Tr About.License}"/>
+            <TextBlock Classes="caption" Text="{loc:Tr Help.Shortcuts}"/>
+            <Button HorizontalAlignment="Left" Content="{loc:Tr About.Repository}" Command="{Binding OpenRepositoryCommand}"/>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

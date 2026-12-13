@@ -58,7 +58,7 @@ public static class ColorMap
     /// <summary>Selectable color keys.</summary>
     public static IReadOnlyList<string> Keys { get; } = ["blue", "teal", "slate", "green", "amber", "red"];
 
-    /// <summary>Hex color for a catalog key.</summary>
+    /// <summary>Hex color for a catalog key. Values stay readable as tile backgrounds in both themes.</summary>
     public static string Hex(string? key) => key switch
     {
         "teal" => "#0F766E",
@@ -67,5 +67,16 @@ public static class ColorMap
         "amber" => "#B45309",
         "red" => "#B91C1C",
         _ => "#2563EB"
+    };
+
+    /// <summary>Color that belongs with a navigation or catalog icon.</summary>
+    public static string ForIcon(string? iconKey) => iconKey switch
+    {
+        "folder" or "folder-code" or "terminal" or "code" => "teal",
+        "star" or "smartphone" => "amber",
+        "clock" or "settings" or "file" or "file-json" => "slate",
+        "server" or "database" or "git-branch" => "green",
+        "shield" or "key-round" or "lock" => "red",
+        _ => "blue"
     };
 }

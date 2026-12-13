@@ -1,31 +1,89 @@
 <Application xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="EnvSecrets.Desktop.App"
-             xmlns:local="using:EnvSecrets.Desktop"
              xmlns:controls="using:EnvSecrets.Desktop.Controls"
+             xmlns:loc="using:EnvSecrets.Desktop.Localization"
              RequestedThemeVariant="Default">
 
     <Application.Resources>
         <ResourceDictionary>
             <x:Double x:Key="AppFontSize">13</x:Double>
-            <Thickness x:Key="PagePadding">20</Thickness>
-            <SolidColorBrush x:Key="AccentBrush" Color="#2563EB"/>
+            <x:Double x:Key="TitleFontSize">22</x:Double>
+            <Thickness x:Key="PagePadding">24,20</Thickness>
+            <loc:KeyLabelConverter x:Key="IconLabel" Prefix="Icon."/>
+            <loc:KeyLabelConverter x:Key="ColorLabel" Prefix="Color."/>
+            <loc:KeyLabelConverter x:Key="TemplateLabel" Prefix="Template."/>
+            <loc:KeyLabelConverter x:Key="ThemeLabel" Prefix="Theme."/>
+            <loc:KeyLabelConverter x:Key="FontLabel" Prefix="Font."/>
+            <loc:KeyLabelConverter x:Key="DensityLabel" Prefix="Density."/>
+            <loc:KeyLabelConverter x:Key="LanguageLabel" Prefix="Language."/>
+            <loc:KeyLabelConverter x:Key="SectionLabel" Prefix="Section."/>
+            <loc:KeyLabelConverter x:Key="AuditKindLabel" Prefix="Audit.Kind."/>
+            <loc:KeyLabelConverter x:Key="AuditPeriodLabel" Prefix="Audit.Period."/>
+            <loc:KeyLabelConverter x:Key="SecretTypeLabel" Prefix="SecretType."/>
+            <loc:KeyLabelConverter x:Key="ValueTypeLabel" Prefix="ValueType."/>
+            <DataTemplate x:Key="IconChoice" x:CompileBindings="False">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <controls:IconPresenter IconKey="{Binding}"/>
+                    <TextBlock Text="{Binding Converter={StaticResource IconLabel}}" VerticalAlignment="Center"/>
+                </StackPanel>
+            </DataTemplate>
+            <DataTemplate x:Key="ColorChoice" x:CompileBindings="False">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <controls:ColorSwatch ColorKey="{Binding}" VerticalAlignment="Center"/>
+                    <TextBlock Text="{Binding Converter={StaticResource ColorLabel}}" VerticalAlignment="Center"/>
+                </StackPanel>
+            </DataTemplate>
+            <DataTemplate x:Key="TemplateChoice" x:CompileBindings="False"><TextBlock Text="{Binding Converter={StaticResource TemplateLabel}}"/></DataTemplate>
+            <DataTemplate x:Key="ThemeChoice" x:CompileBindings="False"><TextBlock Text="{Binding Converter={StaticResource ThemeLabel}}"/></DataTemplate>
+            <DataTemplate x:Key="FontChoice" x:CompileBindings="False"><TextBlock Text="{Binding Converter={StaticResource FontLabel}}"/></DataTemplate>
+            <DataTemplate x:Key="DensityChoice" x:CompileBindings="False"><TextBlock Text="{Binding Converter={StaticResource DensityLabel}}"/></DataTemplate>
+            <DataTemplate x:Key="LanguageChoice" x:CompileBindings="False"><TextBlock Text="{Binding Converter={StaticResource LanguageLabel}}"/></DataTemplate>
+            <DataTemplate x:Key="SectionChoice" x:CompileBindings="False"><TextBlock Text="{Binding Converter={StaticResource SectionLabel}}"/></DataTemplate>
+            <DataTemplate x:Key="AuditKindChoice" x:CompileBindings="False"><TextBlock Text="{Binding Converter={StaticResource AuditKindLabel}}"/></DataTemplate>
+            <DataTemplate x:Key="AuditPeriodChoice" x:CompileBindings="False"><TextBlock Text="{Binding Converter={StaticResource AuditPeriodLabel}}"/></DataTemplate>
+            <DataTemplate x:Key="SecretTypeChoice" x:CompileBindings="False"><TextBlock Text="{Binding Converter={StaticResource SecretTypeLabel}}"/></DataTemplate>
+            <DataTemplate x:Key="ValueTypeChoice" x:CompileBindings="False"><TextBlock Text="{Binding Converter={StaticResource ValueTypeLabel}}"/></DataTemplate>
             <ResourceDictionary.ThemeDictionaries>
                 <ResourceDictionary x:Key="Light">
-                    <SolidColorBrush x:Key="WindowBackground" Color="#EEF2F6"/>
-                    <SolidColorBrush x:Key="SidebarBackground" Color="#F8FAFC"/>
+                    <SolidColorBrush x:Key="WindowBackground" Color="#F5F6F8"/>
+                    <SolidColorBrush x:Key="SidebarBackground" Color="#FAFBFC"/>
                     <SolidColorBrush x:Key="SurfaceBackground" Color="#FFFFFF"/>
-                    <SolidColorBrush x:Key="LineBrush" Color="#E2E8F0"/>
-                    <SolidColorBrush x:Key="MutedBrush" Color="#64748B"/>
-                    <SolidColorBrush x:Key="IconBrush" Color="#1E293B"/>
+                    <SolidColorBrush x:Key="SurfaceSecondaryBrush" Color="#F0F2F5"/>
+                    <SolidColorBrush x:Key="LineBrush" Color="#E1E5EA"/>
+                    <SolidColorBrush x:Key="SeparatorBrush" Color="#E7EAF0"/>
+                    <SolidColorBrush x:Key="MutedBrush" Color="#687383"/>
+                    <SolidColorBrush x:Key="IconBrush" Color="#20242B"/>
+                    <SolidColorBrush x:Key="TextPrimaryBrush" Color="#20242B"/>
+                    <SolidColorBrush x:Key="TextDisabledBrush" Color="#9AA2AD"/>
+                    <SolidColorBrush x:Key="NavSelectedBrush" Color="#E8EEF9"/>
+                    <SolidColorBrush x:Key="HoverBrush" Color="#F0F3F8"/>
+                    <SolidColorBrush x:Key="ErrorBrush" Color="#B83A3A"/>
+                    <SolidColorBrush x:Key="WarningBrush" Color="#A66A18"/>
+                    <SolidColorBrush x:Key="SuccessBrush" Color="#25834A"/>
+                    <SolidColorBrush x:Key="InfoBrush" Color="#356FAE"/>
+                    <SolidColorBrush x:Key="AccentBrush" Color="#2563C9"/>
+                    <SolidColorBrush x:Key="AccentHoverBrush" Color="#1D55B0"/>
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="Dark">
-                    <SolidColorBrush x:Key="WindowBackground" Color="#0B0D10"/>
-                    <SolidColorBrush x:Key="SidebarBackground" Color="#12151A"/>
-                    <SolidColorBrush x:Key="SurfaceBackground" Color="#181B20"/>
-                    <SolidColorBrush x:Key="LineBrush" Color="#2A3038"/>
-                    <SolidColorBrush x:Key="MutedBrush" Color="#94A3B8"/>
-                    <SolidColorBrush x:Key="IconBrush" Color="#E2E8F0"/>
+                    <SolidColorBrush x:Key="WindowBackground" Color="#17191D"/>
+                    <SolidColorBrush x:Key="SidebarBackground" Color="#14161A"/>
+                    <SolidColorBrush x:Key="SurfaceBackground" Color="#1D2025"/>
+                    <SolidColorBrush x:Key="SurfaceSecondaryBrush" Color="#252930"/>
+                    <SolidColorBrush x:Key="LineBrush" Color="#343A43"/>
+                    <SolidColorBrush x:Key="SeparatorBrush" Color="#2C323A"/>
+                    <SolidColorBrush x:Key="MutedBrush" Color="#A2A9B3"/>
+                    <SolidColorBrush x:Key="IconBrush" Color="#E8EAED"/>
+                    <SolidColorBrush x:Key="TextPrimaryBrush" Color="#E8EAED"/>
+                    <SolidColorBrush x:Key="TextDisabledBrush" Color="#707985"/>
+                    <SolidColorBrush x:Key="NavSelectedBrush" Color="#2C3442"/>
+                    <SolidColorBrush x:Key="HoverBrush" Color="#292E36"/>
+                    <SolidColorBrush x:Key="ErrorBrush" Color="#E17D7D"/>
+                    <SolidColorBrush x:Key="WarningBrush" Color="#D5A65C"/>
+                    <SolidColorBrush x:Key="SuccessBrush" Color="#69B987"/>
+                    <SolidColorBrush x:Key="InfoBrush" Color="#80AEE3"/>
+                    <SolidColorBrush x:Key="AccentBrush" Color="#6B9BE8"/>
+                    <SolidColorBrush x:Key="AccentHoverBrush" Color="#82ACEF"/>
                 </ResourceDictionary>
             </ResourceDictionary.ThemeDictionaries>
         </ResourceDictionary>
@@ -35,41 +93,115 @@
         <FluentTheme />
         <Style Selector="TextBlock">
             <Setter Property="FontSize" Value="{DynamicResource AppFontSize}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+        </Style>
+        <Style Selector="TextBlock.caption">
+            <Setter Property="Foreground" Value="{DynamicResource MutedBrush}"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+        <Style Selector="TextBlock.title">
+            <Setter Property="FontSize" Value="{DynamicResource TitleFontSize}"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+        <Style Selector="TextBlock.section">
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
         </Style>
         <Style Selector="Window">
             <Setter Property="Background" Value="{DynamicResource WindowBackground}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
         </Style>
         <Style Selector="TextBox">
-            <Setter Property="MinHeight" Value="36"/>
-            <Setter Property="Padding" Value="10,8"/>
-            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="MinHeight" Value="34"/>
+            <Setter Property="Padding" Value="10,6"/>
+            <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="Background" Value="{DynamicResource SurfaceBackground}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}"/>
+        </Style>
+        <Style Selector="ComboBox">
+            <Setter Property="MinHeight" Value="34"/>
+            <Setter Property="CornerRadius" Value="6"/>
         </Style>
         <Style Selector="Button">
-            <Setter Property="Padding" Value="14,8"/>
-            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="12,7"/>
+            <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="Background" Value="{DynamicResource SurfaceBackground}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
         </Style>
         <Style Selector="Button.primary">
             <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
             <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/>
+        </Style>
+        <Style Selector="Button.primary:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource AccentHoverBrush}"/>
+        </Style>
+        <Style Selector="Button.danger">
+            <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}"/>
+        </Style>
+        <Style Selector="Button.quiet">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
         </Style>
         <Style Selector="Button.nav">
             <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="3,0,0,0"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
             <Setter Property="HorizontalAlignment" Value="Stretch"/>
             <Setter Property="HorizontalContentAlignment" Value="Left"/>
-            <Setter Property="Padding" Value="10,8"/>
+            <Setter Property="Padding" Value="12,7"/>
+            <Setter Property="MinHeight" Value="36"/>
+            <Setter Property="CornerRadius" Value="6"/>
         </Style>
         <Style Selector="Button.nav:pointerover /template/ ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource LineBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource HoverBrush}"/>
+        </Style>
+        <Style Selector="Button.nav.selected">
+            <Setter Property="Background" Value="{DynamicResource NavSelectedBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+        </Style>
+        <Style Selector="Border.panel">
+            <Setter Property="Background" Value="{DynamicResource SurfaceBackground}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="16"/>
+        </Style>
+        <Style Selector="Border.metric">
+            <Setter Property="Background" Value="{DynamicResource SurfaceBackground}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="14,12"/>
+            <Setter Property="MinWidth" Value="140"/>
         </Style>
         <Style Selector="controls|IconPresenter">
-            <Setter Property="Foreground" Value="{DynamicResource IconBrush}"/>
             <Setter Property="Width" Value="18"/>
             <Setter Property="Height" Value="18"/>
+            <Setter Property="MinWidth" Value="18"/>
+            <Setter Property="MinHeight" Value="18"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
         </Style>
         <Style Selector="ListBox">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="0"/>
+        </Style>
+        <Style Selector="ListBox.rows">
+            <Setter Property="Background" Value="{DynamicResource SurfaceBackground}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="8"/>
+        </Style>
+        <Style Selector="ListBox.rows ListBoxItem">
+            <Setter Property="Padding" Value="12,8"/>
+            <Setter Property="MinHeight" Value="52"/>
+        </Style>
+        <Style Selector="ListBox.rows ListBoxItem:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource HoverBrush}"/>
+        </Style>
+        <Style Selector="ListBox.rows ListBoxItem:selected /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource NavSelectedBrush}"/>
         </Style>
     </Application.Styles>
 </Application>

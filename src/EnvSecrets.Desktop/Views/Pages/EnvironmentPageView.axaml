@@ -1,0 +1,77 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:EnvSecrets.Desktop.ViewModels"
+             xmlns:dto="using:EnvSecrets.Application.DTOs"
+             xmlns:loc="using:EnvSecrets.Desktop.Localization"
+             xmlns:controls="using:EnvSecrets.Desktop.Controls"
+             x:Class="EnvSecrets.Desktop.Views.Pages.EnvironmentPageView"
+             x:DataType="vm:MainWindowViewModel">
+    <DockPanel Margin="{DynamicResource PagePadding}">
+        <StackPanel DockPanel.Dock="Top" Spacing="4" Margin="0,0,0,12">
+            <TextBlock Classes="title" Text="{loc:Tr Environment.Title}"/>
+            <TextBlock Classes="caption" Text="{loc:Tr Environment.Help}"/>
+        </StackPanel>
+        <TextBlock DockPanel.Dock="Top" Text="{loc:Tr Environment.NeedProject}" IsVisible="{Binding !Environments.HasProjects}" Margin="0,0,0,8"/>
+        <TextBlock DockPanel.Dock="Top" Text="{Binding Environments.Error}" Foreground="{DynamicResource ErrorBrush}" TextWrapping="Wrap"/>
+        <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,8" IsVisible="{Binding Environments.HasProjects}">
+            <ComboBox Width="220" Margin="0,0,8,8" ItemsSource="{Binding Environments.Projects}" SelectedItem="{Binding Environments.SelectedProject}">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="dto:ProjectSummary"><TextBlock Text="{Binding Name}"/></DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
+            <TextBox Width="180" Margin="0,0,8,8" Watermark="{loc:Tr Environment.NameHint}" Text="{Binding Environments.NewName}" controls:InputActions.EnterCommand="{Binding Environments.CreateCommand}"/>
+            <ComboBox Width="150" Margin="0,0,8,8" ItemsSource="{Binding Environments.Templates}" SelectedItem="{Binding Environments.Template}" ItemTemplate="{StaticResource TemplateChoice}"/>
+            <Button Classes="primary" Margin="0,0,8,8" Content="{loc:Tr Environment.New}" Command="{Binding Environments.CreateCommand}"/>
+        </WrapPanel>
+        <TextBox DockPanel.Dock="Top" Margin="0,0,0,8" Watermark="{loc:Tr Template.Custom}" Text="{Binding Environments.CustomNames}" AcceptsReturn="True" MinHeight="48"
+                 IsVisible="{Binding Environments.Template, Converter={x:Static loc:EqConverter.Instance}, ConverterParameter=Custom}"/>
+        <TextBox DockPanel.Dock="Top" Width="240" HorizontalAlignment="Left" Margin="0,0,0,8" Tag="search" Watermark="{loc:Tr Common.Search}" Text="{Binding Environments.Search}"/>
+        <Border DockPanel.Dock="Bottom" Classes="panel" Margin="0,12,0,0" IsVisible="{Binding Environments.IsEditing}">
+            <StackPanel Spacing="8">
+                <TextBlock Classes="section" Text="{loc:Tr Environment.Edit}"/>
+                <TextBox Text="{Binding Environments.EditName}" controls:InputActions.EnterCommand="{Binding Environments.SaveCommand}"/>
+                <TextBox Text="{Binding Environments.EditDescription}"/>
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <ComboBox Width="180" ItemsSource="{Binding Environments.Icons}" SelectedItem="{Binding Environments.EditIcon}" ItemTemplate="{StaticResource IconChoice}"/>
+                    <ComboBox Width="160" ItemsSource="{Binding Environments.Colors}" SelectedItem="{Binding Environments.EditColor}" ItemTemplate="{StaticResource ColorChoice}"/>
+                    <CheckBox Content="{loc:Tr Environment.Default}" IsChecked="{Binding Environments.EditDefault}"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Button Classes="primary" Content="{loc:Tr Common.Save}" Command="{Binding Environments.SaveCommand}"/>
+                    <Button Content="{loc:Tr Common.Cancel}" Command="{Binding Environments.CancelEditCommand}"/>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="6" Margin="0,8,0,0" IsVisible="{Binding Environments.HasProjects}">
+            <Button Classes="quiet" Content="{loc:Tr Common.Open}" Command="{Binding Environments.OpenCommand}"/>
+            <Button Classes="quiet" Content="{loc:Tr Common.Edit}" Command="{Binding Environments.BeginEditCommand}"/>
+            <Button Classes="quiet danger" Content="{loc:Tr Common.Delete}" Command="{Binding Environments.DeleteCommand}"/>
+            <Button Content="{loc:Tr Import.DotEnv}" Command="{Binding Environments.ImportDotEnvCommand}"/>
+            <Button Content="{loc:Tr Export.DotEnvValues}" Command="{Binding Environments.ExportDotEnvCommand}"/>
+        </StackPanel>
+        <TextBlock DockPanel.Dock="Top" Classes="caption" Text="{loc:Tr Environment.Empty}" IsVisible="{Binding !Environments.HasItems}"/>
+        <ListBox Classes="rows" ItemsSource="{Binding Environments.Items}" SelectedItem="{Binding Environments.Selected}"
+                 controls:InputActions.EnterCommand="{Binding Environments.OpenCommand}"
+                 controls:InputActions.DoubleCommand="{Binding Environments.OpenCommand}">
+            <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="dto:EnvironmentSummary">
+                    <Grid ColumnDefinitions="*,120,140">
+                        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                            <controls:ColorSwatch ColorKey="{Binding ColorKey}"/>
+                            <controls:IconPresenter IconKey="{Binding IconKey}"/>
+                            <StackPanel Margin="8,0,0,0">
+                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
+                                <TextBlock Classes="caption" Text="{Binding Description}" TextTrimming="CharacterEllipsis"/>
+                            </StackPanel>
+                        </StackPanel>
+                        <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{Binding SecretCount}"/>
+                        <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                            <TextBlock Text="{loc:Tr Environment.Default}" IsVisible="{Binding IsDefault}"/>
+                            <TextBlock Classes="caption" Text="{loc:Tr Environment.Archived}" IsVisible="{Binding IsArchived}"/>
+                        </StackPanel>
+                    </Grid>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+    </DockPanel>
+</UserControl>

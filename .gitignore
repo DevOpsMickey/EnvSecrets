@@ -23,6 +23,7 @@ coverage/
 # Publish
 publish/
 artifacts/
+TestData/
 *.msix
 *.appx
 

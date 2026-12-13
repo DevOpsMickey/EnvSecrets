@@ -1,0 +1,115 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:EnvSecrets.Desktop.ViewModels"
+             xmlns:dto="using:EnvSecrets.Application.DTOs"
+             xmlns:loc="using:EnvSecrets.Desktop.Localization"
+             xmlns:controls="using:EnvSecrets.Desktop.Controls"
+             x:Class="EnvSecrets.Desktop.Views.Pages.ProjectBrowserView"
+             x:DataType="vm:ProjectListViewModel">
+    <UserControl.Resources>
+        <loc:KeyLabelConverter x:Key="SortLabel" Prefix="Sort."/>
+        <loc:KeyLabelConverter x:Key="IconLabel" Prefix="Icon."/>
+        <loc:KeyLabelConverter x:Key="ColorLabel" Prefix="Color."/>
+        <DataTemplate x:Key="SortChoice" x:CompileBindings="False"><TextBlock Text="{Binding Converter={StaticResource SortLabel}}"/></DataTemplate>
+        <DataTemplate x:Key="IconChoice" x:CompileBindings="False">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <controls:IconPresenter IconKey="{Binding}"/>
+                <TextBlock Text="{Binding Converter={StaticResource IconLabel}}" VerticalAlignment="Center"/>
+            </StackPanel>
+        </DataTemplate>
+        <DataTemplate x:Key="ColorChoice" x:CompileBindings="False">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <controls:ColorSwatch ColorKey="{Binding}" VerticalAlignment="Center"/>
+                <TextBlock Text="{Binding Converter={StaticResource ColorLabel}}" VerticalAlignment="Center"/>
+            </StackPanel>
+        </DataTemplate>
+    </UserControl.Resources>
+    <DockPanel Margin="{DynamicResource PagePadding}">
+        <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,12">
+            <StackPanel Spacing="2">
+                <TextBlock Classes="title" Text="{loc:Tr Nav.Projects}" IsVisible="{Binding Filter, Converter={x:Static loc:EqConverter.Instance}, ConverterParameter=all}"/>
+                <TextBlock Classes="title" Text="{loc:Tr Nav.Favorites}" IsVisible="{Binding Filter, Converter={x:Static loc:EqConverter.Instance}, ConverterParameter=favorites}"/>
+                <TextBlock Classes="title" Text="{loc:Tr Nav.Recent}" IsVisible="{Binding Filter, Converter={x:Static loc:EqConverter.Instance}, ConverterParameter=recent}"/>
+                <TextBlock Classes="caption" Text="{loc:Tr Project.Subtitle}" IsVisible="{Binding Filter, Converter={x:Static loc:EqConverter.Instance}, ConverterParameter=all}"/>
+                <TextBlock Classes="caption" Text="{loc:Tr Project.FavoritesSubtitle}" IsVisible="{Binding Filter, Converter={x:Static loc:EqConverter.Instance}, ConverterParameter=favorites}"/>
+                <TextBlock Classes="caption" Text="{loc:Tr Project.RecentSubtitle}" IsVisible="{Binding Filter, Converter={x:Static loc:EqConverter.Instance}, ConverterParameter=recent}"/>
+            </StackPanel>
+            <Button Grid.Column="1" Classes="primary" Content="{loc:Tr Project.New}" Command="{Binding BeginCreateCommand}" VerticalAlignment="Top" IsVisible="{Binding Filter, Converter={x:Static loc:EqConverter.Instance}, ConverterParameter=all}"/>
+        </Grid>
+        <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+            <TextBox Width="280" Margin="0,0,8,8" Tag="search" Watermark="{loc:Tr Common.Search}" Text="{Binding Search}" controls:InputActions.EnterCommand="{Binding LoadCommand}"/>
+            <Button Margin="0,0,8,8" Content="{loc:Tr Common.Search}" Command="{Binding LoadCommand}"/>
+            <ComboBox Width="180" Margin="0,0,8,8" ItemsSource="{Binding Sorts}" SelectedItem="{Binding Sort}" ItemTemplate="{StaticResource SortChoice}"/>
+            <CheckBox Margin="0,6,8,8" Content="{loc:Tr Project.IncludeArchived}" IsChecked="{Binding IncludeArchived}" VerticalAlignment="Center" IsVisible="{Binding Filter, Converter={x:Static loc:EqConverter.Instance}, ConverterParameter=all}"/>
+        </WrapPanel>
+        <TextBlock DockPanel.Dock="Top" Text="{Binding Error}" Foreground="{DynamicResource ErrorBrush}" TextWrapping="Wrap" Margin="0,0,0,8"/>
+        <Border DockPanel.Dock="Bottom" IsVisible="{Binding IsEditing}" Classes="panel" Margin="0,12,0,0">
+            <StackPanel Spacing="8">
+                <TextBlock Classes="section" Text="{loc:Tr Project.Edit}"/>
+                <TextBlock Text="{loc:Tr Common.Name}"/>
+                <TextBox Text="{Binding EditName}" controls:InputActions.EnterCommand="{Binding SaveCommand}"/>
+                <TextBlock Text="{loc:Tr Common.Description}"/>
+                <TextBox Text="{Binding EditDescription}" AcceptsReturn="True" MinHeight="60"/>
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <ComboBox Width="180" ItemsSource="{Binding Icons}" SelectedItem="{Binding EditIcon}" ItemTemplate="{StaticResource IconChoice}"/>
+                    <ComboBox Width="160" ItemsSource="{Binding Colors}" SelectedItem="{Binding EditColor}" ItemTemplate="{StaticResource ColorChoice}"/>
+                    <CheckBox Content="{loc:Tr Common.Favorite}" IsChecked="{Binding EditFavorite}" VerticalAlignment="Center"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Button Classes="primary" Content="{loc:Tr Common.Save}" Command="{Binding SaveCommand}"/>
+                    <Button Content="{loc:Tr Common.Cancel}" Command="{Binding CancelEditCommand}"/>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+        <Border DockPanel.Dock="Bottom" Padding="0,10,0,0" Margin="0,8,0,0">
+            <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Classes="caption" VerticalAlignment="Center" Text="{loc:Tr Common.OpenHint}"/>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                    <Button Classes="quiet" Content="{loc:Tr Common.Open}" Command="{Binding OpenCommand}"/>
+                    <Button Classes="quiet" Content="{loc:Tr Common.Edit}" Command="{Binding BeginEditCommand}"/>
+                    <Button Classes="quiet" Content="{loc:Tr Common.Favorite}" Command="{Binding FavoriteCommand}"/>
+                    <Button Classes="quiet" Content="{Binding ArchiveLabel}" Command="{Binding ArchiveCommand}"/>
+                    <Button Classes="quiet danger" Content="{loc:Tr Common.Delete}" Command="{Binding DeleteCommand}"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+        <TextBlock DockPanel.Dock="Top" Classes="caption" Text="{loc:Tr Project.Empty}" IsVisible="{Binding !HasItems}" Margin="0,8"/>
+        <ListBox Classes="rows" ItemsSource="{Binding Items}" SelectedItem="{Binding Selected}"
+                 PointerPressed="OnRowPointerPressed"
+                 controls:InputActions.EnterCommand="{Binding OpenCommand}"
+                 controls:InputActions.DoubleCommand="{Binding OpenCommand}">
+            <ListBox.ContextMenu>
+                <ContextMenu>
+                    <MenuItem Header="{loc:Tr Common.Open}" Command="{Binding OpenCommand}"/>
+                    <MenuItem Header="{loc:Tr Common.Edit}" Command="{Binding BeginEditCommand}"/>
+                    <MenuItem Header="{loc:Tr Common.Favorite}" Command="{Binding FavoriteCommand}"/>
+                    <MenuItem Header="{Binding ArchiveLabel}" Command="{Binding ArchiveCommand}"/>
+                    <MenuItem Header="{loc:Tr Common.Delete}" Command="{Binding DeleteCommand}"/>
+                </ContextMenu>
+            </ListBox.ContextMenu>
+            <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="dto:ProjectSummary">
+                    <Grid ColumnDefinitions="Auto,*,90,80,150">
+                        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                            <controls:ColorSwatch ColorKey="{Binding ColorKey}"/>
+                            <controls:IconPresenter IconKey="{Binding IconKey}"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Margin="12,0" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock Classes="caption" Text="{Binding Description}" TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding EnvironmentCount}" HorizontalAlignment="Center"/>
+                            <TextBlock Classes="caption" Text="{loc:Tr Project.Environments}" HorizontalAlignment="Center"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="3" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding SecretCount}" HorizontalAlignment="Center"/>
+                            <TextBlock Classes="caption" Text="{loc:Tr Project.Secrets}" HorizontalAlignment="Center"/>
+                        </StackPanel>
+                        <TextBlock Grid.Column="4" Classes="caption" Text="{Binding UpdatedAtUtc}" VerticalAlignment="Center" TextAlignment="Right"/>
+                    </Grid>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+    </DockPanel>
+</UserControl>
